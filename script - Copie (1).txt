@@ -1,0 +1,4109 @@
+// Global variables
+let currentUser = null;
+
+// ============================================
+// NAVIGATION MOBILE
+// ============================================
+
+function toggleMobileMenu() {
+    const navLinks = document.querySelector('.nav-links');
+    const hamburger = document.querySelector('.hamburger');
+    if (navLinks && hamburger) {
+        navLinks.classList.toggle('active');
+        hamburger.classList.toggle('active');
+    }
+}
+
+// Fermer le menu mobile au clic sur un lien
+document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('.nav-links a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', (event) => {
+            if (link.classList.contains('dropdown-toggle')) {
+                event.preventDefault();
+                return;
+            }
+
+            const navLinksContainer = document.querySelector('.nav-links');
+            const hamburger = document.querySelector('.hamburger');
+            if (navLinksContainer && navLinksContainer.classList.contains('active')) {
+                navLinksContainer.classList.remove('active');
+                if (hamburger) hamburger.classList.remove('active');
+            }
+
+            document.querySelectorAll('.dropdown.open').forEach(drop => drop.classList.remove('open'));
+        });
+    });
+
+    const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(toggle => {
+        toggle.addEventListener('click', (event) => {
+            event.preventDefault();
+            const parentDropdown = toggle.closest('.dropdown');
+            if (!parentDropdown) return;
+
+            const wasOpen = parentDropdown.classList.contains('open');
+            document.querySelectorAll('.dropdown.open').forEach(drop => drop.classList.remove('open'));
+
+            if (!wasOpen) {
+                parentDropdown.classList.add('open');
+            }
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown.open').forEach(drop => drop.classList.remove('open'));
+        }
+    });
+});
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+// --- Système de notifications ---
+function showNotification(message, type = 'info') {
+    // Créer le conteneur de notifications s'il n'existe pas
+    let notificationContainer = document.getElementById('notification-container');
+    if (!notificationContainer) {
+        notificationContainer = document.createElement('div');
+        notificationContainer.id = 'notification-container';
+        notificationContainer.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            max-width: 400px;
+        `;
+        document.body.appendChild(notificationContainer);
+    }
+
+    // Créer la notification
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        margin-bottom: 10px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.3s ease-in-out;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    `;
+
+    // Couleurs selon le type
+    const colors = {
+        success: { bg: '#d1ecf1', text: '#0c5460', border: '#bee5eb' },
+        error: { bg: '#f8d7da', text: '#721c24', border: '#f5c6cb' },
+        warning: { bg: '#fff3cd', text: '#856404', border: '#ffeaa7' },
+        info: { bg: '#d1ecf1', text: '#0c5460', border: '#bee5eb' }
+    };
+
+    const color = colors[type] || colors.info;
+    notification.style.backgroundColor = color.bg;
+    notification.style.color = color.text;
+    notification.style.border = `1px solid ${color.border}`;
+
+    // Icônes selon le type
+    const icons = {
+        success: '✅',
+        error: '❌',
+        warning: '⚠️',
+        info: 'ℹ️'
+    };
+
+    notification.innerHTML = `
+        <span style="margin-right: 8px;">${icons[type] || icons.info}</span>
+        ${message}
+    `;
+
+    // Ajouter au conteneur
+    notificationContainer.appendChild(notification);
+
+    // Animation d'entrée
+    setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateX(0)';
+    }, 10);
+
+    // Fermeture au clic
+    notification.onclick = () => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => notification.remove(), 300);
+    };
+
+    // Auto-fermeture après 5 secondes
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => notification.remove(), 300);
+        }
+    }, 5000);
+}
+let pendingRedirectDestination = null; // Pour sauvegarder la destination après connexion
+const API_URL = 'https://prepact.fr/api';
+const MAIN_CONTENT_IDS = ['hero', 'services', 'team', 'tarifs', 'formules', 'why-choose-us', 'contact'];
+const ALL_PAGE_VIEWS = ['dashboard', 'teacherDashboard', 'bookingPage', 'service-prepachat', 'service-ia', 'service-prepassist', 'service-prepassets', 'prepassets-hgg', 'prepassets-anglais', 'prepassets-espagnol', 'prepassets-maths', 'prepassets-culture-generale', 'prepassets-allemand', 'resources-page', 'free-trial-page', 'free-call-page', 'subscription-page', 'prepai-purchase-page', 'decouverteModal', 'coachingModal', 'values-page', 'legal-page', 'privacy-page'];
+
+// Fonction utilitaire pour scroll avec offset du header
+function scrollToElementWithOffset(elementId, offset = 120) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    const elementPosition = element.offsetTop - offset;
+    window.scrollTo({
+        top: Math.max(0, elementPosition), // Éviter scroll négatif
+        behavior: 'smooth'
+    });
+}
+
+// Immediately declare global functions for HTML onclick handlers
+// These need to be available immediately when the script loads
+
+window.showServicePage = function(serviceId) {
+    console.log('showServicePage called with:', serviceId);
+    // Hide all main content and other pages
+    showOnly(serviceId);
+
+    const serviceName = serviceId.split('-')[1];
+    displayAdvantageGrid(serviceName);
+
+    if (serviceId === 'service-prepachat') {
+        renderPrepachatPage();
+    }
+};
+
+window.showMainPage = function(elementIdToScrollTo) {
+    console.log('showMainPage called with:', elementIdToScrollTo);
+    // Hide all page-view divs
+    ALL_PAGE_VIEWS.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) page.style.display = 'none';
+    });
+
+    // Show main landing page sections
+    MAIN_CONTENT_IDS.forEach(id => {
+        const section = document.getElementById(id);
+        if(section) section.style.display = 'block';
+    });
+
+    // Reset advantages grids to default
+    displayAdvantageGrid('default');
+
+    // Scroll to the target element if provided
+    if (elementIdToScrollTo) {
+        setTimeout(() => {
+            scrollToElementWithOffset(elementIdToScrollTo);
+        }, 0);
+    }
+};
+
+window.handleTarifCardClick = function(cardType) {
+    console.log('handleTarifCardClick called with:', cardType);
+    switch(cardType) {
+        case 'prepachat':
+            // Emmène vers l'interface de choix d'abonnement PrepaChat
+            showOnly('subscription-page');
+            break;
+        case 'visios':
+            // Emmène vers la page PrepAssist : visios pour réserver
+            window.showServicePage('service-prepassist');
+            break;
+        case 'prepai':
+            // Emmène vers la nouvelle page d'achat PrepAI
+            showOnly('prepai-purchase-page');
+            break;
+        default:
+            console.warn('Type de carte tarif non reconnu:', cardType);
+    }
+};
+
+window.showOnly = function(elementIdToShow) {
+    console.log('showOnly called with:', elementIdToShow);
+    // Hide all main sections and page views
+    MAIN_CONTENT_IDS.forEach(id => {
+        const section = document.getElementById(id);
+        if(section) section.style.display = 'none';
+    });
+    ALL_PAGE_VIEWS.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) page.style.display = 'none';
+    });
+
+    // Show the target element
+    const element = document.getElementById(elementIdToShow);
+    if (element) {
+        element.style.display = 'block';
+    }
+    window.scrollTo(0, 0);
+};
+
+window.displayAdvantageGrid = function(serviceName = 'default') {
+    console.log('displayAdvantageGrid called with:', serviceName);
+    const advantageGrids = ['advantages-grid-default', 'advantages-grid-prepachat', 'advantages-grid-ia', 'advantages-grid-prepassist', 'advantages-grid-prepassets'];
+    advantageGrids.forEach(id => {
+        const grid = document.getElementById(id);
+        if (grid) grid.style.display = 'none';
+    });
+    const targetGridId = `advantages-grid-${serviceName}`;
+    const targetGrid = document.getElementById(targetGridId);
+    if(targetGrid) {
+        targetGrid.style.display = 'grid';
+    }
+};
+
+window.goToHomePage = function() {
+    console.log('goToHomePage called');
+    // Ramène toujours à la page d'accueil du site
+    window.showMainPage('hero');
+};
+
+// Create aliases for the regular function declarations below
+var showServicePage = window.showServicePage;
+var showMainPage = window.showMainPage;
+var handleTarifCardClick = window.handleTarifCardClick;
+var showOnly = window.showOnly;
+var displayAdvantageGrid = window.displayAdvantageGrid;
+var goToHomePage = window.goToHomePage;
+
+// --- Critical Function Declarations (must be at top) ---
+
+function showMainPage(elementIdToScrollTo) {
+    // Hide all page-view divs
+    ALL_PAGE_VIEWS.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) page.style.display = 'none';
+    });
+
+    // Show main landing page sections
+    MAIN_CONTENT_IDS.forEach(id => {
+        const section = document.getElementById(id);
+        if(section) section.style.display = 'block';
+    });
+
+    // Reset advantages grids to default
+    displayAdvantageGrid('default');
+
+    // Scroll to the target element if provided
+    if (elementIdToScrollTo) {
+        setTimeout(() => {
+            scrollToElementWithOffset(elementIdToScrollTo);
+        }, 0);
+    }
+}
+
+function showServicePage(serviceId) {
+    // Hide all main content and other pages
+    showOnly(serviceId);
+
+    const serviceName = serviceId.split('-')[1];
+    displayAdvantageGrid(serviceName);
+
+    if (serviceId === 'service-prepachat') {
+        renderPrepachatPage();
+    }
+}
+
+function showOnly(elementIdToShow) {
+    // Hide all main sections and page views
+    MAIN_CONTENT_IDS.forEach(id => {
+        const section = document.getElementById(id);
+        if(section) section.style.display = 'none';
+    });
+    ALL_PAGE_VIEWS.forEach(id => {
+        const page = document.getElementById(id);
+        if (page) page.style.display = 'none';
+    });
+
+    // Show the target element
+    const element = document.getElementById(elementIdToShow);
+    if (element) {
+        element.style.display = 'block';
+    }
+
+    // Always ensure header and footer are visible
+    const header = document.querySelector('header');
+    if (header) {
+        header.style.display = 'block';
+    }
+    const footer = document.querySelector('footer');
+    if (footer) {
+        footer.style.display = 'block';
+    }
+    
+    window.scrollTo(0, 0);
+}
+
+// Fonction pour naviguer vers une page individuelle de PrepaAssets
+function showPrepaAssetsSubject(subjectId) {
+    showOnly(subjectId);
+}
+
+// Fonction pour revenir vers la section principale (utilisée par les boutons "← Retour")
+function showSection(sectionId) {
+    if (sectionId === 'prepassets') {
+        showServicePage('service-prepassets');
+    } else {
+        showMainPage(sectionId);
+    }
+}
+
+function handleTarifCardClick(cardType) {
+    switch(cardType) {
+        case 'prepachat':
+            // Emmène vers l'interface de choix d'abonnement PrepaChat
+            showOnly('subscription-page');
+            break;
+        case 'visios':
+            // Emmène vers la page PrepAssist : visios pour réserver
+            showServicePage('service-prepassist');
+            break;
+        case 'prepai':
+            // Emmène vers la nouvelle page d'achat PrepAI
+            showOnly('prepai-purchase-page');
+            break;
+        default:
+            console.warn('Type de carte tarif non reconnu:', cardType);
+    }
+}
+
+function displayAdvantageGrid(serviceName = 'default') {
+    const advantageGrids = ['advantages-grid-default', 'advantages-grid-prepachat', 'advantages-grid-ia', 'advantages-grid-prepassist', 'advantages-grid-prepassets'];
+    advantageGrids.forEach(id => {
+        const grid = document.getElementById(id);
+        if (grid) grid.style.display = 'none';
+    });
+    const targetGridId = `advantages-grid-${serviceName}`;
+    const targetGrid = document.getElementById(targetGridId);
+    if(targetGrid) {
+        targetGrid.style.display = 'grid';
+    }
+}
+
+// Debug: Confirm script is loading
+console.log('script.js loaded successfully');
+
+console.log('showServicePage function available:', typeof showServicePage);
+console.log('window.showServicePage available:', typeof window.showServicePage);
+console.log('Functions attached to window object');
+
+// Test function accessibility
+try {
+    console.log('Testing showServicePage call...');
+    if (typeof window.showServicePage === 'function') {
+        console.log('✓ showServicePage is accessible via window object');
+    } else {
+        console.error('✗ showServicePage not accessible via window object');
+    }
+} catch (e) {
+    console.error('Error testing showServicePage:', e);
+}
+
+
+
+
+// Header background on scroll
+window.addEventListener('scroll', () => {
+    const header = document.querySelector('header');
+    if (window.scrollY > 100) {
+        header.style.background = 'rgba(255, 255, 255, 0.98)';
+    } else {
+        header.style.background = 'rgba(255, 255, 255, 0.95)';
+    }
+});
+
+async function downloadResource(subject, filename) {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour télécharger des ressources.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/download-resource`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: currentUser.id,
+                subject: subject,
+                filename: filename
+            }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Failed to download file.');
+        }
+
+        // Convert the response into a blob
+        const blob = await response.blob();
+
+        // Create a temporary link element to trigger the download
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename; // The name for the downloaded file
+        document.body.appendChild(a);
+        a.click();
+        
+        // Clean up the object URL and the link
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+    } catch (error) {
+        console.error('Error downloading resource:', error);
+        alert(`Impossible de télécharger la ressource : ${error.message}`);
+    }
+}
+
+// Debug: Confirm showServicePage function is defined
+console.log('showServicePage function defined');
+
+
+// --- Authentication Functions ---
+
+function hasPrepachatAccess(user) {
+    if (!user) return false;
+    const hasTimeAccess = user.prepachat_access_until && new Date(user.prepachat_access_until) > new Date();
+    const hasCredits = user.prepachat_credits > 0;
+    return hasTimeAccess || hasCredits;
+}
+
+function hasAllResourcesAccess(user) {
+    if (!user) return false;
+    return !!user.has_all_resources_access;
+}
+
+function showAuthModal(redirectDestination = null) {
+    if (currentUser) {
+        if (redirectDestination) {
+            // Si une destination est spécifiée et l'utilisateur est connecté, aller directement à la destination
+            if (typeof redirectDestination === 'function') {
+                redirectDestination();
+            } else if (typeof redirectDestination === 'string') {
+                showOnly(redirectDestination);
+            }
+        } else {
+            showDashboard();
+        }
+    } else {
+        // Sauvegarder la destination pour après la connexion
+        pendingRedirectDestination = redirectDestination;
+        document.getElementById('authModal').style.display = 'block';
+        showLoginForm();
+    }
+}
+
+function closeAuthModal() {
+    document.getElementById('authModal').style.display = 'none';
+}
+
+function showLoginForm() {
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('signupForm').style.display = 'none';
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+    clearAuthErrors();
+}
+
+function showSignupForm() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('signupForm').style.display = 'block';
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+    toggleSignupFields();
+    clearAuthErrors();
+}
+
+function showForgotPasswordForm() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('signupForm').style.display = 'none';
+    document.getElementById('forgotPasswordForm').style.display = 'block';
+    clearAuthErrors();
+}
+
+function clearAuthErrors() {
+    const errorElements = document.querySelectorAll('.input-error');
+    errorElements.forEach(el => el.textContent = '');
+    
+    const inputElements = document.querySelectorAll('.form-group input');
+    inputElements.forEach(el => el.classList.remove('error'));
+}
+
+function toggleSignupFields() {
+    // Always show student fields and hide teacher fields
+    document.getElementById('studentFields').style.display = 'block';
+    document.getElementById('teacherFields').style.display = 'none';
+    document.getElementById('signupClass').required = true;
+    document.getElementById('signupSubject').required = false;
+}
+
+// ============================================
+// EMAIL VALIDATION
+// ============================================
+
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+function showEmailError(inputId, errorId, message) {
+    const input = document.getElementById(inputId);
+    const error = document.getElementById(errorId);
+    if (input && error) {
+        input.classList.add('error');
+        error.textContent = message;
+    }
+}
+
+function clearEmailError(inputId, errorId) {
+    const input = document.getElementById(inputId);
+    const error = document.getElementById(errorId);
+    if (input && error) {
+        input.classList.remove('error');
+        error.textContent = '';
+    }
+}
+
+// ============================================
+// PASSWORD STRENGTH
+// ============================================
+
+function checkPasswordStrength(password) {
+    let strength = 0;
+    
+    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^a-zA-Z0-9]/.test(password)) strength++;
+    
+    if (strength <= 2) return 'weak';
+    if (strength <= 4) return 'medium';
+    return 'strong';
+}
+
+function updatePasswordStrength() {
+    const password = document.getElementById('signupPassword').value;
+    const strengthBar = document.getElementById('strengthBarFill');
+    const strengthText = document.getElementById('strengthText');
+    
+    if (!password) {
+        strengthBar.className = 'strength-bar-fill';
+        strengthBar.style.width = '0%';
+        strengthText.textContent = '';
+        return;
+    }
+    
+    const strength = checkPasswordStrength(password);
+    strengthBar.className = `strength-bar-fill ${strength}`;
+    
+    if (strength === 'weak') {
+        strengthText.textContent = 'Mot de passe faible';
+        strengthText.className = 'strength-text weak';
+    } else if (strength === 'medium') {
+        strengthText.textContent = 'Mot de passe moyen';
+        strengthText.className = 'strength-text medium';
+    } else {
+        strengthText.textContent = 'Mot de passe fort';
+        strengthText.className = 'strength-text strong';
+    }
+}
+
+// Ajouter listener pour password strength
+document.addEventListener('DOMContentLoaded', () => {
+    const signupPassword = document.getElementById('signupPassword');
+    if (signupPassword) {
+        signupPassword.addEventListener('input', updatePasswordStrength);
+    }
+    
+    // Validation email en temps réel
+    const loginEmail = document.getElementById('loginEmail');
+    if (loginEmail) {
+        loginEmail.addEventListener('blur', () => {
+            const email = loginEmail.value;
+            if (email && !validateEmail(email)) {
+                showEmailError('loginEmail', 'loginEmailError', 'Format d\'email invalide');
+            } else {
+                clearEmailError('loginEmail', 'loginEmailError');
+            }
+        });
+    }
+    
+    const signupEmail = document.getElementById('signupEmail');
+    if (signupEmail) {
+        signupEmail.addEventListener('blur', () => {
+            const email = signupEmail.value;
+            if (email && !validateEmail(email)) {
+                showEmailError('signupEmail', 'signupEmailError', 'Format d\'email invalide');
+            } else {
+                clearEmailError('signupEmail', 'signupEmailError');
+            }
+        });
+    }
+});
+
+// ============================================
+// OAUTH FUNCTIONS
+// ============================================
+
+function loginWithGoogle() {
+    window.location.href = `${API_URL}/auth/google`;
+}
+
+
+
+function signupWithGoogle() {
+    loginWithGoogle();
+}
+
+
+
+// ============================================
+// FORGOT PASSWORD
+// ============================================
+
+async function handleForgotPassword(event) {
+    event.preventDefault();
+    
+    const email = document.getElementById('forgotEmail').value;
+    
+    if (!validateEmail(email)) {
+        showEmailError('forgotEmail', 'forgotEmailError', 'Format d\'email invalide');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_URL}/forgot-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('✅ Un email de réinitialisation a été envoyé à votre adresse. Vérifiez votre boîte mail (et les spams).');
+            showLoginForm();
+            document.getElementById('forgotEmail').value = '';
+        } else {
+            showEmailError('forgotEmail', 'forgotEmailError', result.message || 'Erreur lors de l\'envoi');
+        }
+    } catch (error) {
+        console.error('Erreur forgot password:', error);
+        alert('Impossible de traiter la demande. Veuillez réessayer.');
+    }
+}
+
+// ============================================
+// RESET PASSWORD FROM EMAIL LINK
+// ============================================
+
+function showResetPasswordForm() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('signupForm').style.display = 'none';
+    document.getElementById('forgotPasswordForm').style.display = 'none';
+    document.getElementById('resetPasswordForm').style.display = 'block';
+    clearAuthErrors();
+}
+
+function showResetMessage(message, type) {
+    const messageBox = document.getElementById('resetMessageBox');
+    messageBox.innerHTML = `<div class="message ${type}">${message}</div>`;
+}
+
+function updateResetPasswordStrength() {
+    const password = document.getElementById('resetNewPassword').value;
+    const strengthBar = document.getElementById('resetStrengthBarFill');
+    const strengthText = document.getElementById('resetStrengthText');
+    
+    if (!password) {
+        strengthBar.className = 'strength-bar-fill';
+        strengthBar.style.width = '0%';
+        strengthText.textContent = '';
+        return;
+    }
+    
+    const strength = checkPasswordStrength(password);
+    strengthBar.className = `strength-bar-fill ${strength}`;
+    
+    if (strength === 'weak') {
+        strengthText.textContent = 'Mot de passe faible';
+        strengthText.className = 'strength-text weak';
+    } else if (strength === 'medium') {
+        strengthText.textContent = 'Mot de passe moyen';
+        strengthText.className = 'strength-text medium';
+    } else {
+        strengthText.textContent = 'Mot de passe fort';
+        strengthText.className = 'strength-text strong';
+    }
+}
+
+async function handleResetPassword(event) {
+    event.preventDefault();
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const email = urlParams.get('email');
+    
+    const newPassword = document.getElementById('resetNewPassword').value;
+    const confirmPassword = document.getElementById('resetConfirmPassword').value;
+    const submitBtn = document.getElementById('resetSubmitBtn');
+    
+    // Clear errors
+    document.getElementById('resetPasswordError').textContent = '';
+    document.getElementById('resetConfirmError').textContent = '';
+    document.getElementById('resetMessageBox').innerHTML = '';
+    
+    // Validations
+    if (newPassword.length < 8) {
+        document.getElementById('resetPasswordError').textContent = 'Le mot de passe doit contenir au moins 8 caractères.';
+        return;
+    }
+    
+    const strength = checkPasswordStrength(newPassword);
+    if (strength === 'weak') {
+        document.getElementById('resetPasswordError').textContent = 'Le mot de passe est trop faible. Utilisez des majuscules, minuscules et chiffres.';
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        document.getElementById('resetConfirmError').textContent = 'Les mots de passe ne correspondent pas.';
+        return;
+    }
+    
+    // Disable button
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Réinitialisation...';
+    
+    try {
+        const response = await fetch(`${API_URL}/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, email, newPassword })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showResetMessage('✅ Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.', 'success');
+            document.getElementById('resetPasswordForm').querySelector('form').style.display = 'none';
+            setTimeout(() => {
+                window.location.href = 'index.html';
+                closeAuthModal();
+            }, 2000);
+        } else {
+            showResetMessage(result.message || 'Erreur lors de la réinitialisation.', 'error');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Réinitialiser';
+        }
+    } catch (error) {
+        console.error('Erreur reset password:', error);
+        showResetMessage('Erreur lors de la réinitialisation. Veuillez réessayer.', 'error');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Réinitialiser';
+    }
+}
+
+// Vérifier les paramètres URL au chargement de la page
+window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const action = urlParams.get('action');
+    const token = urlParams.get('token');
+    const email = urlParams.get('email');
+    const loginSuccess = urlParams.get('login_success');
+    const loginError = urlParams.get('login_error');
+
+    if (loginSuccess === 'true') {
+        // Clear the URL param
+        window.history.replaceState({}, document.title, window.location.pathname);
+        
+        // Fetch user data
+        fetchUserFromSession().then((user) => {
+            if (user) {
+                closeAuthModal();
+                showDashboard();
+                showNotification('Connexion réussie !', 'success');
+            }
+        }).catch(err => {
+            console.error('Error fetching user data after Google login:', err);
+            showNotification('Erreur lors de la connexion.', 'error');
+        });
+    }
+
+    if (loginError === 'true') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showNotification('Erreur lors de la connexion avec Google.', 'error');
+        showAuthModal();
+    }
+    
+    // Si le lien de reset password est cliqué
+    if (action === 'reset-password' && token && email) {
+        // Vérifier le token avant d'afficher le formulaire
+        fetch(`${API_URL}/verify-reset-token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, email })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.valid) {
+                showAuthModal();
+                showResetPasswordForm();
+                
+                // Ajouter listener pour password strength
+                const resetNewPassword = document.getElementById('resetNewPassword');
+                if (resetNewPassword) {
+                    resetNewPassword.addEventListener('input', updateResetPasswordStrength);
+                }
+            } else {
+                alert('⚠️ Ce lien de réinitialisation est invalide ou a expiré. Veuillez demander un nouveau lien.');
+                window.location.href = 'index.html';
+            }
+        })
+        .catch(error => {
+            console.error('Erreur vérification token:', error);
+            alert('Erreur lors de la vérification. Veuillez réessayer.');
+            window.location.href = 'index.html';
+        });
+    }
+});
+
+async function handleLogin(event) {
+    event.preventDefault();
+    clearAuthErrors();
+    
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const rememberMe = document.getElementById('rememberMe').checked;
+
+    if (!validateEmail(email)) {
+        showEmailError('loginEmail', 'loginEmailError', 'Format d\'email invalide');
+        return;
+    }
+
+    const data = { email, password };
+
+    try {
+        const response = await fetch(`${API_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+            currentUser = result.user;
+            closeAuthModal();
+            
+            // Remember me functionality
+            if (rememberMe) {
+                localStorage.setItem('rememberMe', 'true');
+                storeUserSession();
+            } else {
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            // Refresh user data immediately after login to ensure latest state
+            await refreshUserData();
+            
+            // Rediriger vers la destination sauvegardée ou vers le dashboard par défaut
+            if (pendingRedirectDestination) {
+                if (typeof pendingRedirectDestination === 'function') {
+                    pendingRedirectDestination();
+                } else if (typeof pendingRedirectDestination === 'string') {
+                    showOnly(pendingRedirectDestination);
+                }
+                pendingRedirectDestination = null; // Réinitialiser après utilisation
+            } else {
+                showDashboard();
+            }
+            
+            // Clear inputs
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        } else {
+            showEmailError('loginEmail', 'loginEmailError', result.message || 'Email ou mot de passe incorrect');
+        }
+    } catch (error) {
+        console.error('Erreur de connexion:', error);
+        alert('Impossible de se connecter au serveur.');
+    }
+}
+
+async function handleSignup(event) {
+    event.preventDefault();
+    clearAuthErrors();
+    
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const role = 'student'; // Role is now always student
+    const studentClass = document.getElementById('signupClass').value;
+
+    // Validations
+    if (!validateEmail(email)) {
+        showEmailError('signupEmail', 'signupEmailError', 'Format d\'email invalide');
+        return;
+    }
+    
+    const passwordStrength = checkPasswordStrength(password);
+    if (passwordStrength === 'weak') {
+        document.getElementById('signupPasswordError').textContent = 'Le mot de passe est trop faible. Utilisez au moins 8 caractères avec des majuscules, minuscules et chiffres.';
+        return;
+    }
+
+    const data = { name, email, password, role, studentClass };
+
+    try {
+        const response = await fetch(`${API_URL}/signup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+        const result = await response.json();
+
+        if (response.ok) {
+            alert(result.message);
+            
+            // Vérifier si l'utilisateur souhaite s'inscrire à la newsletter
+            const newsletterCheckbox = document.getElementById('newsletterSignup');
+            if (newsletterCheckbox && newsletterCheckbox.checked) {
+                // Ouvrir le lien de la newsletter dans un nouvel onglet
+                window.open('https://05f4dae5.sibforms.com/serve/MUIFAE8jtPCSXNqEvjQpl7dwILJiYabaEJhfRoXavAINrZv-qFj3RIPocgsYyyXDxrQpoh4EgEHt3nGx62imED30OdqhCYmERE8kxhEmMpSwFlnhZeyIrkuZfIea5ZfHqPllR9MZR1rtM5eBpU87aH0DuFMEXeMtCa6PgJOPpl88J3hXvs435E5NZZMx26QZvJgsn4la9UKkXDx5?fbclid=PAZnRzaANGCUtleHRuA2FlbQIxMQABp5JosVtPfXTalLMGHoBj3DYAFor9kgWB7UYJ7gS6cwwF-3fiQpyLoO39bWLa_aem_556AwXhMezGN2SHNtIBytA', '_blank');
+            }
+            
+            // Auto-connect the user after successful signup
+            if (result.user) {
+                currentUser = result.user;
+                closeAuthModal();
+                storeUserSession();
+                
+                // Refresh user data immediately after signup
+                await refreshUserData();
+                
+                // Rediriger vers la destination sauvegardée ou vers le dashboard par défaut
+                if (pendingRedirectDestination) {
+                    if (typeof pendingRedirectDestination === 'function') {
+                        pendingRedirectDestination();
+                    } else if (typeof pendingRedirectDestination === 'string') {
+                        showOnly(pendingRedirectDestination);
+                    }
+                    pendingRedirectDestination = null; // Réinitialiser après utilisation
+                } else {
+                    showDashboard();
+                }
+            } else {
+                showLoginForm();
+            }
+        } else {
+            alert(`Erreur: ${result.message}`);
+        }
+    } catch (error) {
+        console.error('Erreur d\'inscription:', error);
+        alert('Impossible de se connecter au serveur.');
+    }
+}
+
+function logout() {
+    currentUser = null;
+    showMainPage(); // Show all main sections
+    const accountButton = document.querySelector('header .cta-button');
+    if (accountButton) {
+        accountButton.textContent = 'Mon compte';
+    }
+    storeUserSession();
+    alert('Vous avez été déconnecté.');
+}
+
+// --- Dashboard Functions ---
+
+function showDashboard() {
+    if (currentUser.role === 'teacher') {
+        showTeacherDashboard();
+        return;
+    }
+    showOnly('dashboard');
+    if (currentUser) {
+        document.getElementById('userName').textContent = currentUser.name;
+    }
+    // Refresh user data automatically when showing dashboard
+    refreshUserData().then(() => {
+        updateDashboardData();
+    });
+    const accountButton = document.querySelector('header .cta-button');
+    if (accountButton) {
+        accountButton.textContent = 'Dashboard';
+    }
+}
+
+function showTeacherDashboard() {
+    showOnly('teacherDashboard');
+    if(currentUser) {
+        document.getElementById('teacherName').textContent = currentUser.name;
+        // Display the subjects that the teacher teaches
+        const subjectsText = currentUser.subjects.length > 0 
+            ? `Matières enseignées : ${currentUser.subjects.join(', ')}`
+            : 'Aucune matière assignée';
+        
+        // Find or create a subtitle element to show subjects
+        let subjectSubtitle = document.querySelector('#teacherDashboard .teacher-subjects');
+        if (!subjectSubtitle) {
+            subjectSubtitle = document.createElement('p');
+            subjectSubtitle.className = 'teacher-subjects dashboard-subtitle';
+            const titleElement = document.querySelector('#teacherDashboard .dashboard-title');
+            if (titleElement && titleElement.parentNode) {
+                titleElement.parentNode.insertBefore(subjectSubtitle, titleElement.nextSibling);
+            }
+        }
+        subjectSubtitle.textContent = subjectsText;
+    }
+    const calendarEl = document.getElementById('availability-calendar');
+    calendarEl.innerHTML = '';
+    if (availabilityCalendar) {
+        availabilityCalendar.destroy();
+        availabilityCalendar = null;
+    }
+    
+    // Initialize the availability calendar directly
+    initializeAvailabilityCalendar();
+    updateTeacherDashboardData();
+}
+
+function createCourseItem(course, status, isTeacherView = false) {
+    const item = document.createElement('div');
+    item.className = 'course-item';
+    item.style.cssText = `
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        margin-bottom: 10px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    `;
+
+    const info = document.createElement('div');
+    info.className = 'course-info';
+    info.style.cssText = `
+        flex: 1;
+        margin-right: 15px;
+    `;
+
+    const h4 = document.createElement('h4');
+    h4.style.cssText = `
+        margin: 0 0 8px 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    `;
+    
+    // Show different titles based on course type and view
+    const isFreeCall = course.type === 'free_call';
+    if (isTeacherView) {
+        if (isFreeCall) {
+            h4.textContent = `Appel gratuit de ${course.subject} avec ${course.student_name}`;
+        } else {
+            h4.textContent = `Cours de ${course.subject} avec ${course.student_name}`;
+        }
+    } else {
+        if (isFreeCall) {
+            h4.textContent = `Appel gratuit de ${course.subject}`;
+        } else {
+            h4.textContent = `Cours de ${course.subject}`;
+        }
+    }
+
+    const p = document.createElement('p');
+    p.style.cssText = `
+        margin: 0 0 8px 0;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.4;
+    `;
+    
+    const courseDate = new Date(course.start);
+    let dateString;
+    if (status === 'upcoming') {
+        dateString = `${courseDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${courseDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+    } else {
+        dateString = `Le ${courseDate.toLocaleDateString('fr-FR')}`;
+    }
+    
+    // Teacher view doesn't need the teacher's name in the description
+    if (isTeacherView) {
+        p.textContent = dateString;
+    } else {
+        p.textContent = `Avec ${course.teacher_name} - ${dateString}`;
+    }
+
+    // Container pour le statut et le bouton
+    const rightContainer = document.createElement('div');
+    rightContainer.style.cssText = `
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    `;
+
+    const statusSpan = document.createElement('span');
+    statusSpan.className = `course-status ${status}`;
+    statusSpan.style.cssText = `
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    `;
+    
+    // Add visual indicator for free calls and different styling for status
+    if (isFreeCall) {
+        statusSpan.innerHTML = (status === 'upcoming' ? 'À venir' : 'Terminé') + ' <span style="color: #28a745; font-weight: bold;">🎁</span>';
+        if (status === 'upcoming') {
+            statusSpan.style.cssText += `
+                background-color: #d1ecf1;
+                color: #0c5460;
+                border: 1px solid #bee5eb;
+            `;
+        }
+    } else {
+        statusSpan.textContent = status === 'upcoming' ? 'À venir' : 'Terminé';
+        if (status === 'upcoming') {
+            statusSpan.style.cssText += `
+                background-color: #fff3cd;
+                color: #856404;
+                border: 1px solid #ffeaa7;
+            `;
+        } else {
+            statusSpan.style.cssText += `
+                background-color: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+            `;
+        }
+    }
+
+    info.appendChild(h4);
+    info.appendChild(p);
+    item.appendChild(info);
+    rightContainer.appendChild(statusSpan);
+
+    // Add cancel button for upcoming appointments
+    if (status === 'upcoming') {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.textContent = 'Annuler';
+        cancelBtn.style.cssText = `
+            padding: 6px 12px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 70px;
+        `;
+        
+        // Hover effects
+        cancelBtn.onmouseenter = () => {
+            cancelBtn.style.backgroundColor = '#c82333';
+            cancelBtn.style.transform = 'translateY(-1px)';
+            cancelBtn.style.boxShadow = '0 2px 6px rgba(220, 53, 69, 0.3)';
+        };
+        cancelBtn.onmouseleave = () => {
+            cancelBtn.style.backgroundColor = '#dc3545';
+            cancelBtn.style.transform = 'translateY(0)';
+            cancelBtn.style.boxShadow = 'none';
+        };
+        
+        cancelBtn.onclick = async () => {
+            if (confirm('Êtes-vous sûr de vouloir annuler ce rendez-vous ?')) {
+                try {
+                    const response = await fetch(`${API_URL}/appointments/${course.id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user_id: currentUser.id })
+                    });
+                    
+                    if (response.ok) {
+                        item.remove();
+                        if (isFreeCall) {
+                            showNotification('Appel gratuit annulé avec succès !', 'success');
+                        } else {
+                            const result = await response.json();
+                            showNotification(result.message || 'Rendez-vous annulé avec succès !', 'success');
+                        }
+                        // Refresh dashboard data
+                        updateDashboardData();
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.message || 'Erreur lors de l\'annulation', 'error');
+                    }
+                } catch (error) {
+                    console.error('Erreur lors de l\'annulation:', error);
+                    showNotification('Erreur lors de l\'annulation', 'error');
+                }
+            }
+        };
+        
+        rightContainer.appendChild(cancelBtn);
+    }
+
+    item.appendChild(rightContainer);
+    return item;
+}
+
+async function updateDashboardData() {
+    if (!currentUser || currentUser.role !== 'student') return;
+    
+    try {
+        // Afficher le badge d'abonnement
+        updateSubscriptionBadge();
+        
+        // Afficher l'onboarding pour nouveaux utilisateurs
+        checkAndShowOnboarding();
+        
+        // Récupérer les cours
+        const response = await fetch(`${API_URL}/appointments?user_id=${currentUser.id}`);
+        const courses = await response.json();
+        
+        // Afficher les cours à venir
+        const upcomingCoursesContainer = document.getElementById('upcomingCourses');
+        upcomingCoursesContainer.innerHTML = '';
+        const upcomingCourses = courses.filter(c => new Date(c.start) > new Date()).sort((a, b) => new Date(a.start) - new Date(b.start));
+        
+        if (upcomingCourses.length > 0) {
+            // Afficher le countdown pour le prochain cours
+            showNextVisioCountdown(upcomingCourses[0]);
+            
+            // Afficher tous les cours à venir
+            upcomingCourses.forEach(course => {
+                const courseItem = createNewCourseItem(course);
+                upcomingCoursesContainer.appendChild(courseItem);
+            });
+        } else {
+            upcomingCoursesContainer.innerHTML = '<p style="color: #666; text-align: center; padding: 2rem;">Aucun cours programmé. <a href="#" onclick="bookCourse(\'dashboard\'); return false;" style="color: #9a13a7; font-weight: 600;">Réservez votre première visio !</a></p>';
+            hideNextVisioCountdown();
+        }
+        
+        // Mettre à jour les ressources
+        updateResourcesDisplay();
+        
+        // Mettre à jour la progression hebdomadaire
+        updateWeeklyProgress(courses);
+        
+        // Mettre à jour les crédits visio
+        updateVisioCredits();
+        
+    } catch (error) {
+        console.error('Erreur lors de la récupération des cours:', error);
+    }
+}
+
+// Créer un nouvel élément de cours
+function createNewCourseItem(course) {
+    const div = document.createElement('div');
+    div.className = 'course-item-new';
+    
+    const startDate = new Date(course.start);
+    const formattedDate = startDate.toLocaleDateString('fr-FR', { 
+        weekday: 'long', 
+        day: 'numeric', 
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    div.innerHTML = `
+        <div class="course-info">
+            <div class="course-subject">${course.subject || 'Cours particulier'}</div>
+            <div class="course-date">📅 ${formattedDate}</div>
+            ${course.teacher_name ? `<div class="course-teacher">👨‍🏫 Avec ${course.teacher_name}</div>` : ''}
+        </div>
+        <button class="resource-download-btn" onclick="showCourseDetails(${course.id})">Détails</button>
+    `;
+    
+    return div;
+}
+
+// Afficher le countdown du prochain cours
+function showNextVisioCountdown(nextCourse) {
+    const countdownDiv = document.getElementById('nextVisioCountdown');
+    if (!countdownDiv) return;
+    
+    countdownDiv.style.display = 'block';
+    
+    const startDate = new Date(nextCourse.start);
+    document.getElementById('nextCourseSubject').textContent = nextCourse.subject || 'Cours particulier';
+    
+    // Mettre à jour le countdown
+    updateCountdown(startDate);
+    
+    // Mettre à jour toutes les secondes
+    if (window.countdownInterval) {
+        clearInterval(window.countdownInterval);
+    }
+    window.countdownInterval = setInterval(() => updateCountdown(startDate), 1000);
+}
+
+function updateCountdown(targetDate) {
+    const now = new Date();
+    const diff = targetDate - now;
+    
+    if (diff <= 0) {
+        if (window.countdownInterval) {
+            clearInterval(window.countdownInterval);
+        }
+        hideNextVisioCountdown();
+        return;
+    }
+    
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    
+    document.getElementById('hoursLeft').textContent = String(hours).padStart(2, '0');
+    document.getElementById('minutesLeft').textContent = String(minutes).padStart(2, '0');
+}
+
+function hideNextVisioCountdown() {
+    const countdownDiv = document.getElementById('nextVisioCountdown');
+    if (countdownDiv) {
+        countdownDiv.style.display = 'none';
+    }
+}
+
+function showUpcomingCourseDetails() {
+    // Rediriger vers la section des cours
+    const upcomingCoursesSection = document.getElementById('upcomingCourses');
+    if (upcomingCoursesSection) {
+        upcomingCoursesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+// Mettre à jour l'affichage des ressources
+function updateResourcesDisplay() {
+    if (!currentUser) return;
+    
+    // Fiches count
+    const fichesCountEl = document.getElementById('fichesCount');
+    if (fichesCountEl) {
+        const hasFiches = (currentUser.purchased_fiches && currentUser.purchased_fiches.length > 0) || currentUser.has_all_resources_access;
+        fichesCountEl.textContent = hasFiches ? 'Disponibles' : 'Aucune achetées';
+    }
+    
+    // PrepaChat access
+    const prepachatResource = document.getElementById('prepachatResource');
+    if (prepachatResource) {
+        const hasPrepaChat = currentUser.prepachat_access_until && new Date(currentUser.prepachat_access_until) > new Date();
+        prepachatResource.style.display = hasPrepaChat ? 'flex' : 'none';
+    }
+    
+    // IA Bots access
+    const iaBotResource = document.getElementById('iaBotResource');
+    const iaBotsCountEl = document.getElementById('iaBotsCount');
+    if (iaBotResource && iaBotsCountEl) {
+        const hasAllBots = currentUser.has_all_ia_bots_access;
+        iaBotResource.style.display = hasAllBots ? 'flex' : 'none';
+        if (hasAllBots) {
+            iaBotsCountEl.textContent = '6 bots disponibles';
+        }
+    }
+}
+
+// Mettre à jour la progression hebdomadaire
+function updateWeeklyProgress(allCourses) {
+    // TODO: Implémenter la vraie logique avec les données backend
+    const completedThisWeek = allCourses.filter(c => {
+        const courseDate = new Date(c.start);
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        return courseDate >= weekAgo && courseDate <= new Date();
+    }).length;
+    
+    const fichesStudiedEl = document.getElementById('fichesStudied');
+    if (fichesStudiedEl) fichesStudiedEl.textContent = '0'; // TODO: récupérer vraies données
+    
+    const questionsAnsweredEl = document.getElementById('questionsAnswered');
+    if (questionsAnsweredEl) questionsAnsweredEl.textContent = '0'; // TODO: récupérer vraies données
+    
+    const visiosCompletedEl = document.getElementById('visiosCompleted');
+    if (visiosCompletedEl) visiosCompletedEl.textContent = completedThisWeek;
+}
+
+// Mettre à jour les crédits visio
+function updateVisioCredits() {
+    if (!currentUser) return;
+    
+    const credits = currentUser.visio_credits || 0;
+    document.getElementById('visioCreditsDisplay').textContent = credits;
+    document.getElementById('visioCreditsText').textContent = `${credits} heure${credits > 1 ? 's' : ''}`;
+}
+
+// Afficher le badge d'abonnement
+function updateSubscriptionBadge() {
+    if (!currentUser) return;
+    
+    const badgeEl = document.getElementById('subscriptionBadge');
+    if (!badgeEl) return;
+    
+    const subscriptionType = currentUser.subscription_type;
+    let badgeText = '';
+    
+    if (subscriptionType === 'full_access') {
+        badgeText = '⭐ Pack Full Access';
+    } else if (subscriptionType === 'decouverte') {
+        badgeText = 'Pack Découverte';
+    } else if (subscriptionType === 'fou_du_bus') {
+        badgeText = 'Pack Fou du Bus';
+    }
+    
+    // Si aucun pack, cacher le badge
+    if (badgeText) {
+        badgeEl.textContent = badgeText;
+        badgeEl.style.display = 'inline-block';
+    } else {
+        badgeEl.style.display = 'none';
+    }
+}
+
+// Vérifier et afficher l'onboarding
+function checkAndShowOnboarding() {
+    if (!currentUser) return;
+    
+    const onboardingDismissed = localStorage.getItem(`onboarding_dismissed_${currentUser.id}`);
+    const onboardingBanner = document.getElementById('onboardingBanner');
+    
+    if (!onboardingDismissed && onboardingBanner) {
+        onboardingBanner.style.display = 'block';
+        updateOnboardingSteps();
+    }
+}
+
+function updateOnboardingSteps() {
+    if (!currentUser) return;
+    
+    // TODO: Vérifier les étapes complétées
+    // Étape 1: A réservé au moins 1 visio
+    // Étape 2: A accédé aux ressources
+    // Étape 3: A utilisé PrepaChat
+}
+
+function dismissOnboarding() {
+    if (!currentUser) return;
+    
+    localStorage.setItem(`onboarding_dismissed_${currentUser.id}`, 'true');
+    const onboardingBanner = document.getElementById('onboardingBanner');
+    if (onboardingBanner) {
+        onboardingBanner.style.display = 'none';
+    }
+}
+
+function showCourseDetails(courseId) {
+    // TODO: Implémenter l'affichage des détails du cours
+    alert(`Détails du cours ${courseId} - À implémenter`);
+}
+
+function showRechargeModal() {
+    // Ouvrir le modal de recharge des crédits
+    const modal = document.getElementById('rechargeCreditsModal');
+    if (modal) {
+        modal.style.display = 'block';
+        // Reset sélection
+        document.querySelectorAll('.credit-option').forEach(opt => opt.classList.remove('selected'));
+        document.getElementById('selectedCredits').textContent = '-';
+        document.getElementById('totalAmount').textContent = '-';
+        document.getElementById('confirm-recharge-credits').disabled = true;
+    }
+}
+
+function closeRechargeCreditsModal() {
+    const modal = document.getElementById('rechargeCreditsModal');
+    if (modal) modal.style.display = 'none';
+}
+
+let selectedCreditAmount = 0;
+let selectedCreditPrice = 0;
+
+function selectCreditOption(hours, price) {
+    // Mettre à jour la sélection
+    selectedCreditAmount = hours;
+    selectedCreditPrice = price;
+    
+    // Mettre à jour le visuel
+    document.querySelectorAll('.credit-option').forEach(opt => opt.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+    
+    // Mettre à jour le résumé
+    document.getElementById('selectedCredits').textContent = `${hours}h`;
+    document.getElementById('totalAmount').textContent = `${price.toFixed(2)}€`;
+    document.getElementById('confirm-recharge-credits').disabled = false;
+}
+
+async function handleRechargeCredits() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour continuer.");
+        return;
+    }
+
+    if (!selectedCreditAmount || !selectedCreditPrice) {
+        alert("Veuillez sélectionner un forfait de crédits.");
+        return;
+    }
+
+    const data = {
+        userId: currentUser.id,
+        creditHours: selectedCreditAmount,
+        amount: selectedCreditPrice
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/create-credits-checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Failed to create checkout session for credits.');
+        }
+
+        const session = await response.json();
+        window.location.href = session.url; // Redirect to Stripe
+    } catch (error) {
+        console.error('Error initiating credits checkout:', error);
+        alert(`Erreur: Impossible de démarrer le paiement. ${error.message}`);
+    }
+}
+
+function redirectToPrepaChat() {
+    // Rediriger vers l'application PrepaChat
+    window.location.href = '/prepachat';
+}
+
+function showIABotsModal() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour accéder aux bots IA.");
+        return;
+    }
+
+    // Définir tous les bots disponibles avec leurs liens
+    const allBots = {
+        'anglais': {
+            name: 'Anglais',
+            icon: '<img src="/images/united_kingdom.png" alt="UK Flag" style="width: 40px; height: 30px; object-fit: cover; border-radius: 4px;">',
+            url: 'https://chatgpt.com/g/g-Professor-Anglais-Prepa'
+        },
+        'maths-appli': {
+            name: 'Maths Appliquées',
+            icon: '🔢',
+            url: 'https://chatgpt.com/g/g-Professor-Maths-Prepa'
+        },
+        'maths-appro': {
+            name: 'Maths Approfondies',
+            icon: '📐',
+            url: 'https://chatgpt.com/g/g-Professor-Maths-Prepa'
+        },
+        'lettres-philosophie': {
+            name: 'Lettres & Philosophie',
+            icon: '📚',
+            url: 'https://chatgpt.com/g/g-Professor-Philosophie-Prepa'
+        },
+        'espagnol': {
+            name: 'Espagnol',
+            icon: '<img src="/images/spain.png" alt="Spain Flag" style="width: 40px; height: 30px; object-fit: cover; border-radius: 4px;">',
+            url: 'https://chatgpt.com/g/g-Professor-Espagnol-Prepa'
+        },
+        'allemand': {
+            name: 'Allemand',
+            icon: '<img src="/images/germany.png" alt="Germany Flag" style="width: 40px; height: 30px; object-fit: cover; border-radius: 4px;">',
+            url: 'https://chatgpt.com/g/g-Professor-Allemand-Prepa'
+        },
+        'hgg': {
+            name: 'Histoire-Géographie-Géopolitique',
+            icon: '🌍',
+            url: 'https://chatgpt.com/g/g-Professor-HGG-Prepa'
+        }
+    };
+
+    // Déterminer quels bots l'utilisateur peut accéder
+    let userBots = [];
+    
+    if (currentUser.has_all_ia_bots_access) {
+        // L'utilisateur a accès à tous les bots
+        userBots = Object.keys(allBots);
+    } else if (currentUser.ia_bot_choice) {
+        // L'utilisateur a accès à un bot spécifique
+        userBots = [currentUser.ia_bot_choice];
+    } else {
+        alert("Vous n'avez accès à aucun bot IA. Veuillez souscrire à une offre.");
+        return;
+    }
+
+    // Générer les boutons pour les bots accessibles
+    const botsList = document.getElementById('iaBotsList');
+    botsList.innerHTML = '';
+
+    userBots.forEach(botKey => {
+        const bot = allBots[botKey];
+        if (bot) {
+            const botButton = document.createElement('button');
+            botButton.className = 'ia-bot-button';
+            botButton.style.cssText = `
+                display: flex;
+                align-items: center;
+                padding: 1rem;
+                background: linear-gradient(135deg, #9a13a7, #764ba2);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1rem;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 15px rgba(154, 19, 167, 0.3);
+            `;
+            
+            botButton.innerHTML = `
+                <span style="font-size: 2rem; margin-right: 1rem; display: flex; align-items: center; justify-content: center; min-width: 40px;">${bot.icon}</span>
+                <span style="font-weight: 600;">${bot.name}</span>
+            `;
+            
+            botButton.onmouseover = () => {
+                botButton.style.transform = 'translateY(-2px)';
+                botButton.style.boxShadow = '0 6px 20px rgba(154, 19, 167, 0.4)';
+            };
+            
+            botButton.onmouseleave = () => {
+                botButton.style.transform = 'translateY(0)';
+                botButton.style.boxShadow = '0 4px 15px rgba(154, 19, 167, 0.3)';
+            };
+            
+            botButton.onclick = () => {
+                window.open(bot.url, '_blank');
+                closeIABotsModal();
+            };
+            
+            botsList.appendChild(botButton);
+        }
+    });
+
+    // Afficher le modal
+    document.getElementById('iaBotsModal').style.display = 'block';
+}
+
+function closeIABotsModal() {
+    document.getElementById('iaBotsModal').style.display = 'none';
+}
+
+function showResourcesSection() {
+    // Rediriger vers la page ressources
+    showResourcesPage();
+}
+
+async function updateTeacherDashboardData() {
+    if (!currentUser || currentUser.role !== 'teacher') return;
+    try {
+        const response = await fetch(`${API_URL}/appointments?teacher_id=${currentUser.id}`);
+        const courses = await response.json();
+        const upcomingCoursesContainer = document.getElementById('teacherUpcomingCourses');
+        upcomingCoursesContainer.innerHTML = '';
+        const upcomingCourses = courses.filter(c => new Date(c.start) > new Date());
+        if (upcomingCourses.length > 0) {
+            upcomingCourses.forEach(course => {
+                const courseItem = createCourseItem(course, 'upcoming', true);
+                upcomingCoursesContainer.appendChild(courseItem);
+            });
+        } else {
+            upcomingCoursesContainer.innerHTML = '<p>Aucun cours à venir.</p>';
+        }
+    } catch (error) {
+        console.error('Erreur lors de la récupération des cours du professeur:', error);
+    }
+}
+
+// --- Other Page Views ---
+
+function showFreeTrialPage() {
+    showOnly('free-trial-page');
+}
+
+async function accessResources() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour accéder aux ressources.");
+        showAuthModal(() => accessResources());
+        return;
+    }
+    
+    // Quick refresh to ensure we have latest data
+    await refreshUserData();
+    
+    const hasPurchasedFiches = currentUser.purchased_fiches && currentUser.purchased_fiches.length > 0;
+    console.log('Current user purchased fiches:', currentUser.purchased_fiches);
+    
+    if (hasAllResourcesAccess(currentUser) || hasPurchasedFiches) {
+        showResourcesPage();
+    } else {
+        alert("Vous n'avez acheté aucune fiche. Visitez nos offres pour en acquérir.");
+    }
+}
+
+function handlePrepAssetsAccess() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour voir les offres.");
+        showAuthModal(() => handlePrepAssetsAccess());
+        return;
+    }
+    if (hasAllResourcesAccess(currentUser)) {
+        showResourcesPage();
+    } else {
+        showMainPage('formules');
+    }
+}
+
+function showResourcesPage() {
+    if (!currentUser) {
+        // This check is now redundant but good for safety
+        alert("Vous devez être connecté pour accéder aux ressources.");
+        showAuthModal(() => showResourcesPage());
+        return;
+    }
+    showOnly('resources-page');
+    const container = document.getElementById('resources-container');
+    container.innerHTML = '<p>Chargement des ressources...</p>';
+    fetch(`${API_URL}/resources`)
+        .then(response => response.ok ? response.json() : Promise.reject('Network response was not ok'))
+        .then(data => renderResources(data))
+        .catch(error => {
+            console.error('Error fetching resources:', error);
+            container.innerHTML = '<p>Une erreur est survenue lors du chargement des ressources.</p>';
+        });
+}
+
+function renderResources(data) {
+    const container = document.getElementById('resources-container');
+    container.innerHTML = '';
+
+    const userHasAllAccess = hasAllResourcesAccess(currentUser);
+    const userPurchasedFiches = currentUser.purchased_fiches || [];
+
+    // Debug: Log user's purchased fiches
+    console.log('User purchased fiches:', userPurchasedFiches);
+    console.log('Resources data:', data);
+    console.log('Resources data keys:', Object.keys(data));
+    console.log('Resources data structure:', JSON.stringify(data, null, 2));
+
+    // Check if data is empty
+    if (!data || Object.keys(data).length === 0) {
+        console.error('❌ Resources data is empty or undefined');
+        container.innerHTML = '<p>Aucune ressource disponible pour le moment.</p>';
+        return;
+    }
+
+    let totalRendered = 0;
+
+    for (const subject in data) {
+        if (data[subject].length > 0) {
+            const filteredResources = data[subject].filter(resource => {
+                if (userHasAllAccess) {
+                    return true; // Show all if user has full access
+                }
+                
+                // Extract filename variations (API now returns filename, title, subject - no URL)
+                const resourceFilename = resource.filename || '';
+                const resourceTitle = resource.title || '';
+                
+                // Debug: Log all resource properties
+                console.log('=== RESOURCE DEBUG ===');
+                console.log('Full resource object:', resource);
+                console.log('resource.filename:', resourceFilename);
+                console.log('resource.title:', resourceTitle);
+                console.log('resource.subject:', resource.subject);
+                console.log('User purchased fiches:', userPurchasedFiches);
+                
+                // Try all possible comparisons
+                const matches = {
+                    byResourceFilename: userPurchasedFiches.includes(resourceFilename),
+                    byTitle: userPurchasedFiches.includes(resourceTitle),
+                    byTitleWithoutExtension: userPurchasedFiches.includes(resourceTitle.replace(/\\.zip$/gi, '')),
+                };
+                
+                // Also try partial matches (name contains)
+                const partialMatches = userPurchasedFiches.some(purchasedFile => {
+                    return resourceFilename.includes(purchasedFile) || 
+                           purchasedFile.includes(resourceFilename) ||
+                           resourceTitle.includes(purchasedFile) ||
+                           purchasedFile.includes(resourceTitle);
+                });
+                
+                console.log('Exact matches:', matches);
+                console.log('Partial matches:', partialMatches);
+                
+                const isMatch = Object.values(matches).some(match => match) || partialMatches;
+                console.log('Final decision - Show resource:', isMatch);
+                console.log('=== END RESOURCE DEBUG ===');
+                
+                return isMatch;
+            });
+
+            if (filteredResources.length > 0) {
+                totalRendered += filteredResources.length;
+                const subjectSection = document.createElement('div');
+                subjectSection.className = 'subject-section';
+                const subjectTitle = document.createElement('h3');
+                subjectTitle.textContent = subject;
+                subjectSection.appendChild(subjectTitle);
+                const scrollContainer = document.createElement('div');
+                scrollContainer.className = 'horizontal-scroll-container';
+                
+                filteredResources.forEach(resource => {
+                    const resourceCard = document.createElement('a');
+                    resourceCard.className = 'resource-card';
+                    resourceCard.href = '#'; // Prevent navigation
+                    resourceCard.onclick = (event) => {
+                        event.preventDefault();
+                        downloadResource(resource.subject, resource.filename);
+                    };
+                    const icon = document.createElement('div');
+                    icon.className = 'resource-icon';
+                    icon.textContent = '📄';
+                    const title = document.createElement('p');
+                    title.className = 'resource-title';
+                    title.textContent = resource.title.replace(/\\.zip/gi, '');
+                    resourceCard.appendChild(icon);
+                    resourceCard.appendChild(title);
+                    scrollContainer.appendChild(resourceCard);
+                });
+                subjectSection.appendChild(scrollContainer);
+                container.appendChild(subjectSection);
+            }
+        }
+    }
+
+    if (totalRendered === 0) {
+        container.innerHTML = '<p>Vous n\'avez accès à aucune ressource pour le moment.</p>';
+    }
+}
+
+
+function renderPrepachatPage() {
+    const accessArea = document.getElementById('prepachat-access-area');
+    if (!accessArea) return;
+
+    if (currentUser && hasPrepachatAccess(currentUser)) {
+        let accessMessage = "Vous avez accès à PrepaChat.";
+        if (currentUser.prepachat_credits > 0 && (!currentUser.prepachat_access_until || new Date(currentUser.prepachat_access_until) < new Date())) {
+            accessMessage = `Vous avez ${currentUser.prepachat_credits} crédit(s) restant(s).`;
+        }
+        accessArea.innerHTML = `
+            <p>${accessMessage}</p>
+            <button class="auth-button-large" style="margin-top: 1.5rem;" onclick="contactHotline()">Accéder à PrepaChat</button>
+        `;
+    } else {
+        // User is not logged in or has no access
+        accessArea.innerHTML = `
+            <p>Vous n'avez pas encore accès à ce service. Choisissez une de nos formules d'abonnement pour en profiter.</p>
+            <button class="auth-button-large" style="margin-top: 1.5rem;" onclick="purchaseService('prepachat')">Voir les abonnements</button>
+        `;
+    }
+}
+
+function purchaseService(serviceId) {
+    if (!currentUser) {
+        alert("Veuillez vous connecter ou vous inscrire pour souscrire.");
+        showAuthModal(() => purchaseService(serviceId));
+        return;
+    }
+    if (serviceId === 'prepachat') {
+        showOnly('subscription-page');
+    } else {
+        alert(`Le processus d'achat pour le service '${serviceId}' est en cours de développement !`);
+    }
+}
+
+async function subscribe(packType) {
+    if (!currentUser) {
+        alert("Session expirée. Veuillez vous reconnecter.");
+        showAuthModal(() => subscribe(packType));
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/create-subscription-session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ packType: packType, userId: currentUser.id }),
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Failed to create subscription session.');
+        }
+
+        const session = await response.json();
+        window.location.href = session.url; // Redirect to Stripe
+    } catch (error) {
+        console.error('Error initiating subscription:', error);
+        alert(`Erreur: Impossible de démarrer le processus de souscription. ${error.message}`);
+    }
+}
+
+function openGoogleForm() {
+    window.open("https://forms.gle/GFnGy52tiJ9futGD6", '_blank');
+}
+
+// --- Booking and Calendar Functions ---
+
+async function bookCourse(source = 'dashboard') {
+    if (!currentUser) {
+        alert("Vous devez être connecté pour réserver une visio.");
+        showAuthModal();
+        return;
+    }
+    showOnly('bookingPage');
+    const backBtn = document.getElementById('booking-back-btn');
+    if (source === 'service') {
+        backBtn.textContent = "Retour à l'accueil";
+        backBtn.onclick = function() { showMainPage('services'); };
+    } else {
+        backBtn.textContent = 'Retour au tableau de bord';
+        backBtn.onclick = function() { showDashboard(); };
+    }
+    try {
+        const response = await fetch(`${API_URL}/teachers`);
+        allTeachers = await response.json();
+        const subjects = [...new Set(allTeachers.flatMap(t => t.subjects))];
+        const subjectSelect = document.getElementById('subject-select');
+        subjectSelect.innerHTML = '<option value="">Sélectionnez une matière</option>';
+        subjects.forEach(subject => {
+            subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+        });
+        updateTeacherList();
+    } catch (error) {
+        console.error('Failed to load teachers:', error);
+    }
+}
+
+// --- FullCalendar Integration ---
+let calendarVisio = null;
+let calendarFreeCall = null;
+let availabilityCalendar = null;
+let selectedSlots = [];
+
+// --- Cart System ---
+let cartItems = [];
+
+function addToCart(slotData) {
+    // Check if slot already exists in cart (by time slot, not just availability_id)
+    const existingIndex = cartItems.findIndex(item => 
+        item.availability_id === slotData.availability_id &&
+        item.start_time === slotData.start_time &&
+        item.end_time === slotData.end_time
+    );
+    
+    if (existingIndex !== -1) {
+        showNotification('Ce créneau est déjà dans votre panier.', 'warning');
+        return;
+    }
+
+    // Add unique ID for cart management
+    const uniqueId = `${slotData.availability_id}_${slotData.start_time}_${slotData.end_time}`;
+    const slotDataWithId = { ...slotData, unique_cart_id: uniqueId };
+
+    // Add to cart
+    cartItems.push(slotDataWithId);
+    updateCartDisplay();
+    showNotification('Créneau ajouté au panier ! 🛒', 'success');
+}
+
+function removeFromCart(uniqueCartId) {
+    cartItems = cartItems.filter(item => item.unique_cart_id !== uniqueCartId);
+    updateCartDisplay();
+    showNotification('Créneau retiré du panier.', 'info');
+}
+
+function updateCartDisplay() {
+    const cartItemsContainer = document.getElementById('cart-items');
+    const cartHours = document.getElementById('cart-hours');
+    const cartTotal = document.getElementById('cart-total');
+    const checkoutBtn = document.getElementById('cart-checkout-btn');
+
+    if (!cartItemsContainer || !cartHours || !cartTotal || !checkoutBtn) {
+        return; // Elements not on current page
+    }
+
+    if (cartItems.length === 0) {
+        cartItemsContainer.innerHTML = '<p>Aucun créneau sélectionné.</p>';
+        cartHours.textContent = '0';
+        cartTotal.textContent = '0';
+        checkoutBtn.disabled = true;
+        return;
+    }
+
+    // Display cart items
+    cartItemsContainer.innerHTML = '';
+    let totalHours = 0;
+    let totalPrice = 0;
+
+    cartItems.forEach(item => {
+        const durationHours = (new Date(item.end_time) - new Date(item.start_time)) / (1000 * 60 * 60);
+        totalHours += durationHours;
+        
+        // Calculate price using the utility function
+        const itemPrice = calculatePrice(durationHours);
+        
+        totalPrice += itemPrice;
+
+        // Fix timezone display in cart - subtract 2 hours to match calendar
+        const itemStartDate = new Date(item.start_time);
+        const itemEndDate = new Date(item.end_time);
+        
+        // Subtract 2 hours to match the calendar timezone
+        const correctedItemStartDate = new Date(itemStartDate.getTime() - (2 * 60 * 60 * 1000));
+        const correctedItemEndDate = new Date(itemEndDate.getTime() - (2 * 60 * 60 * 1000));
+        
+        const cartDateOptions = { 
+            month: 'short', 
+            day: 'numeric'
+        };
+        const cartTimeOptions = { 
+            hour: '2-digit', 
+            minute: '2-digit'
+        };
+        
+        const cartFormattedDate = correctedItemStartDate.toLocaleDateString('fr-FR', cartDateOptions);
+        const cartFormattedStartTime = correctedItemStartDate.toLocaleTimeString('fr-FR', cartTimeOptions);
+        const cartFormattedEndTime = correctedItemEndDate.toLocaleTimeString('fr-FR', cartTimeOptions);
+
+        const cartItem = document.createElement('div');
+        cartItem.className = 'course-item';
+        cartItem.innerHTML = `
+            <div>
+                <strong>${item.subject}</strong> avec ${item.teacher_name}<br>
+                <small>${cartFormattedDate} de ${cartFormattedStartTime} à ${cartFormattedEndTime} (${durationHours}h)</small>
+            </div>
+            <div>
+                ${itemPrice.toFixed(2)}€
+                <button onclick="removeFromCart('${item.unique_cart_id}')" style="margin-left: 10px; color: #dc3545;">🗑️</button>
+            </div>
+        `;
+        cartItemsContainer.appendChild(cartItem);
+    });
+
+    cartHours.textContent = totalHours.toString();
+    cartTotal.textContent = totalPrice.toFixed(2);
+    checkoutBtn.disabled = false;
+}
+
+function clearCart() {
+    cartItems = [];
+    updateCartDisplay();
+}
+
+async function proceedToCartCheckout() {
+    if (cartItems.length === 0) {
+        alert('Votre panier est vide.');
+        return;
+    }
+
+    const slots = cartItems.map(item => ({
+        availability_id: item.availability_id,
+        teacher_id: item.teacher_id,
+        subject: item.subject,
+        start_time: item.start_time,
+        end_time: item.end_time,
+        teacher_name: item.teacher_name
+    }));
+
+    try {
+        const response = await fetch(`${API_URL}/create-checkout-session-bulk`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                slots: slots
+            })
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Erreur lors de la création de la session de paiement.');
+        }
+
+        const session = await response.json();
+        // Clear cart before redirect
+        clearCart();
+        // Redirect to Stripe
+        window.location.href = session.url;
+
+    } catch (error) {
+        console.error('Erreur checkout panier:', error);
+        alert(`Erreur: ${error.message}`);
+    }
+}
+
+// Fonction utilitaire pour calculer le prix correct selon la durée
+function calculatePrice(durationHours) {
+    // Arrondir à 2 décimales pour éviter les problèmes de précision
+    const roundedHours = Math.round(durationHours * 100) / 100;
+    
+    if (roundedHours <= 1) {
+        return 34.99;
+    } else if (roundedHours <= 2) {
+        return 64.99;
+    } else {
+        const basePrice = 64.99;
+        const extraHours = roundedHours - 2;
+        const extraPrice = Math.ceil(extraHours) * 29.99;
+        return basePrice + extraPrice;
+    }
+}
+
+// Function to show booking options modal
+function showBookingOptionsModal(slotData) {
+    return new Promise((resolve) => {
+        // Create modal HTML
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        `;
+
+        const modalContent = document.createElement('div');
+        modalContent.style.cssText = `
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        `;
+
+        const durationHours = (new Date(slotData.end_time) - new Date(slotData.start_time)) / (1000 * 60 * 60);
+        const price = calculatePrice(durationHours);
+
+        // Fix timezone display - subtract 2 hours to match calendar display
+        const startDate = new Date(slotData.start_time);
+        const endDate = new Date(slotData.end_time);
+        
+        // Subtract 2 hours to match the calendar timezone
+        const correctedStartDate = new Date(startDate.getTime() - (2 * 60 * 60 * 1000));
+        const correctedEndDate = new Date(endDate.getTime() - (2 * 60 * 60 * 1000));
+        
+        // Format dates in French locale
+        const dateOptions = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric'
+        };
+        const timeOptions = { 
+            hour: '2-digit', 
+            minute: '2-digit'
+        };
+        
+        const formattedDate = correctedStartDate.toLocaleDateString('fr-FR', dateOptions);
+        const formattedStartTime = correctedStartDate.toLocaleTimeString('fr-FR', timeOptions);
+        const formattedEndTime = correctedEndDate.toLocaleTimeString('fr-FR', timeOptions);
+
+        modalContent.innerHTML = `
+            <h3 style="margin-top: 0; color: #333;">Que souhaitez-vous faire ?</h3>
+            <div style="margin: 1.5rem 0;">
+                <p><strong>${slotData.subject}</strong> avec ${slotData.teacher_name}</p>
+                <p>${formattedDate}</p>
+                <p>De ${formattedStartTime} à ${formattedEndTime}</p>
+                <p><strong>Prix: ${price.toFixed(2)}€</strong> (${durationHours}h)</p>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button id="addToCartBtn" style="
+                    background: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 1rem;
+                ">🛒 Ajouter au panier</button>
+                <button id="bookNowBtn" style="
+                    background: #007bff;
+                    color: white;
+                    border: none;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-size: 1rem;
+                ">⚡ Réserver maintenant</button>
+            </div>
+            <button id="cancelBtn" style="
+                background: #6c757d;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-top: 1rem;
+                font-size: 0.9rem;
+            ">Annuler</button>
+        `;
+
+        modal.appendChild(modalContent);
+        document.body.appendChild(modal);
+
+        // Event listeners
+        document.getElementById('addToCartBtn').addEventListener('click', () => {
+            document.body.removeChild(modal);
+            resolve('cart');
+        });
+
+        document.getElementById('bookNowBtn').addEventListener('click', () => {
+            document.body.removeChild(modal);
+            resolve('immediate');
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            document.body.removeChild(modal);
+            resolve('cancel');
+        });
+
+        // Close on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                document.body.removeChild(modal);
+                resolve('cancel');
+            }
+        });
+    });
+}
+
+function initializeAvailabilityCalendar() {
+    const calendarEl = document.getElementById('availability-calendar');
+
+    if (availabilityCalendar) {
+        availabilityCalendar.destroy();
+    }
+    selectedSlots = [];
+
+    availabilityCalendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: window.innerWidth < 768 ? 'listWeek' : 'timeGridWeek',
+        locale: 'fr',
+        timeZone: 'local',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: window.innerWidth < 768 ? 'listWeek,dayGridMonth' : 'dayGridMonth,timeGridWeek'
+        },
+        height: window.innerWidth < 768 ? 'auto' : 600,
+        aspectRatio: window.innerWidth < 768 ? 1.0 : 1.35,
+        slotDuration: '01:00:00',
+        snapDuration: '01:00:00',
+        slotLabelInterval: '01:00:00',
+        events: function(fetchInfo, successCallback, failureCallback) {
+            // Get all availability slots for this teacher (all subjects)
+            fetch(`${API_URL}/availability/${currentUser.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!Array.isArray(data)) {
+                        console.error("La réponse de l'API pour les disponibilités n'est pas un tableau:", data);
+                        failureCallback("Format de données invalide reçu du serveur.");
+                        return;
+                    }
+                    
+                    // Group slots by time to avoid showing duplicates for multiple subjects
+                    const uniqueSlots = new Map();
+                    data.forEach(slot => {
+                        const timeKey = `${slot.start}-${slot.end}`;
+                        if (!uniqueSlots.has(timeKey)) {
+                            uniqueSlots.set(timeKey, {
+                                ...slot,
+                                subjects: [slot.subject]
+                            });
+                        } else {
+                            // Add subject to existing slot
+                            uniqueSlots.get(timeKey).subjects.push(slot.subject);
+                        }
+                    });
+                    
+                    const savedEvents = Array.from(uniqueSlots.values()).map(e => ({
+                        id: `saved-${e.id}`, 
+                        title: `Disponible (${e.subjects.join(', ')})`,
+                        start: e.start,
+                        end: e.end,
+                        color: '#28a745',
+                        extendedProps: { 
+                            isNew: false, 
+                            subjects: e.subjects,
+                            availability_id: e.availability_id || e.id
+                        }
+                    }));
+                    successCallback(savedEvents);
+                })
+                .catch(failureCallback);
+        },
+        selectable: true,
+        select: function(info) {
+            const slot = { start: info.startStr, end: info.endStr };
+            selectedSlots.push(slot);
+            availabilityCalendar.addEvent({
+                title: 'Nouveau',
+                start: info.startStr,
+                end: info.endStr,
+                color: '#3788d8',
+                extendedProps: { isNew: true }
+            });
+        },
+        eventClick: async function(info) {
+            if (info.event.extendedProps.isNew) {
+                selectedSlots = selectedSlots.filter(slot =>
+                    new Date(slot.start).getTime() !== new Date(info.event.startStr).getTime() ||
+                    new Date(slot.end).getTime() !== new Date(info.event.endStr).getTime()
+                );
+                info.event.remove();
+            } else {
+                if (confirm("Voulez-vous vraiment supprimer cette disponibilité ?")) {
+                    try {
+                        // Convert ISO date to MySQL DATETIME format
+                        const toMySQLDatetime = (iso) => {
+                            const d = new Date(iso);
+                            const Y = d.getFullYear();
+                            const M = String(d.getMonth() + 1).padStart(2, '0');
+                            const D = String(d.getDate()).padStart(2, '0');
+                            const h = String(d.getHours()).padStart(2, '0');
+                            const m = String(d.getMinutes()).padStart(2, '0');
+                            const s = String(d.getSeconds()).padStart(2, '0');
+                            return `${Y}-${M}-${D} ${h}:${m}:${s}`;
+                        };
+
+                        // Debug info about the event
+                        console.log('🔍 Event to delete:', {
+                            id: info.event.id,
+                            startStr: info.event.startStr,
+                            extendedProps: info.event.extendedProps,
+                            title: info.event.title
+                        });
+
+                        let response;
+                        
+                        // Use ID-based deletion to remove this time slot for all subjects
+                        if (info.event.extendedProps.availability_id) {
+                            const deleteData = {
+                                teacher_id: currentUser.id
+                            };
+                            console.log('🗑️ Attempting to delete time slot for all subjects:', deleteData);
+                            
+                            response = await fetch(`${API_URL}/availability/${info.event.extendedProps.availability_id}`, {
+                                method: 'DELETE',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(deleteData)
+                            });
+                        } else {
+                            showNotification('Impossible de supprimer ce créneau (ID manquant)', 'error');
+                            return;
+                        }
+
+                        console.log('🗑️ Delete response status:', response.status);
+
+                        if (response.ok) {
+                            showNotification('Disponibilité supprimée avec succès !', 'success');
+                            info.event.remove();
+                        } else {
+                            const contentType = response.headers.get('content-type');
+                            if (contentType && contentType.includes('application/json')) {
+                                const errorMsg = (await response.json()).message;
+                                showNotification(`Erreur: ${errorMsg}`, 'error');
+                            } else {
+                                const text = await response.text();
+                                console.error('❌ Non-JSON error response:', text);
+                                showNotification('Erreur serveur lors de la suppression', 'error');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Erreur:', error);
+                        showNotification('Erreur lors de la suppression', 'error');
+                    }
+                }
+            }
+        }
+    });
+    availabilityCalendar.render();
+}
+
+async function saveAvailability() {
+    if (selectedSlots.length === 0) {
+        alert('Veuillez sélectionner de nouveaux créneaux à enregistrer.');
+        return;
+    }
+
+    const data = {
+        teacher_id: currentUser.id,
+        slots: selectedSlots
+    };
+
+    console.log('📤 Sending availability data:', data);
+    
+    try {
+        const response = await fetch(`${API_URL}/availability`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        console.log('📥 Response status:', response.status);
+        console.log('📥 Response headers:', response.headers.get('content-type'));
+        
+        // Check if response is JSON before parsing
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await response.text();
+            console.error('❌ Server returned non-JSON response:', text);
+            showNotification('Erreur serveur: Réponse non-JSON reçue', 'error');
+            return;
+        }
+        
+        const result = await response.json();
+        console.log('📥 Response data:', result);
+        
+        if (response.ok) {
+            showNotification('Disponibilités enregistrées avec succès ! 📅', 'success');
+            selectedSlots = [];
+            availabilityCalendar.refetchEvents();
+        } else {
+            showNotification(`Erreur: ${result.message}`, 'error');
+        }
+    } catch (error) {
+        console.error('❌ Erreur complète:', error);
+        showNotification('Erreur de communication avec le serveur', 'error');
+    }
+}
+
+let teacherAvailabilityCalendar = null;
+let allTeachers = [];
+
+function updateTeacherList() {
+    const selectedSubject = document.getElementById('subject-select').value;
+    const teacherSelect = document.getElementById('teacher-select');
+    teacherSelect.innerHTML = '<option value="">Sélectionnez un professeur</option>';
+
+    const filteredTeachers = allTeachers.filter(t => t.subjects.includes(selectedSubject));
+    filteredTeachers.forEach(teacher => {
+        teacherSelect.innerHTML += `<option value="${teacher.id}">${teacher.name}</option>`;
+    });
+
+    if (teacherAvailabilityCalendar) {
+        teacherAvailabilityCalendar.destroy();
+        teacherAvailabilityCalendar = null;
+    }
+}
+
+function loadTeacherAvailability() {
+    const teacherId = document.getElementById('teacher-select').value;
+    const subject = document.getElementById('subject-select').value;
+
+    if (!teacherId || !subject) {
+        if (teacherAvailabilityCalendar) {
+            teacherAvailabilityCalendar.destroy();
+            teacherAvailabilityCalendar = null;
+        }
+        return;
+    }
+
+    if (teacherAvailabilityCalendar) {
+        teacherAvailabilityCalendar.destroy();
+    }
+
+    const calendarEl = document.getElementById('teacher-availability-calendar');
+    teacherAvailabilityCalendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: window.innerWidth < 768 ? 'listWeek' : 'timeGridWeek',
+        locale: 'fr',
+        timeZone: 'local',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: window.innerWidth < 768 ? 'listWeek,timeGridDay' : 'timeGridWeek,timeGridDay'
+        },
+        height: window.innerWidth < 768 ? 'auto' : 600,
+        aspectRatio: window.innerWidth < 768 ? 1.0 : 1.35,
+        slotDuration: '01:00:00',
+        snapDuration: '01:00:00',
+        slotLabelInterval: '01:00:00',
+        events: function(fetchInfo, successCallback, failureCallback) {
+            Promise.all([
+                fetch(`${API_URL}/availability/${teacherId}?subject=${subject}`).then(res => res.json()),
+                fetch(`${API_URL}/appointments?teacher_id=${teacherId}&subject=${subject}`).then(res => res.json())
+            ]).then(([availabilities, allAppointments]) => {
+                // Get teacher name from the select element
+                const teacherSelect = document.getElementById('teacher-select');
+                const teacherName = teacherSelect.options[teacherSelect.selectedIndex].text;
+
+                const availabilityEvents = availabilities.map(d => ({
+                    id: `avail-${d.id}`,
+                    availability_id: d.id,
+                    teacher_id: teacherId,
+                    teacher_name: teacherName,
+                    subject: subject,
+                    start: d.start,
+                    end: d.end,
+                    color: '#28a745'
+                }));
+                const appointmentEvents = allAppointments.map(app => ({
+                    id: `appt-${app.id}`,
+                    appointment_id: app.id,
+                    title: app.student_id === currentUser.id ? 'Mon Cours' : 'Réservé',
+                    start: app.start,
+                    end: app.end,
+                    color: app.student_id === currentUser.id ? '#007bff' : '#6c757d',
+                    editable: false,
+                    classNames: app.student_id === currentUser.id ? [] : ['fc-non-selectable']
+                }));
+                
+                successCallback(availabilityEvents.concat(appointmentEvents));
+            }).catch(failureCallback);
+        },
+        eventClick: async function(info) {
+            if (info.event.extendedProps.availability_id) {
+                const teacherId = document.getElementById('teacher-select').value;
+                const subject = document.getElementById('subject-select').value;
+                const teacherName = document.getElementById('teacher-select').options[document.getElementById('teacher-select').selectedIndex].text;
+                const durationMs = info.event.end - info.event.start;
+                const isOneHour = durationMs === 3600000;
+                
+                // Si le créneau fait plus d'1 heure, demander à l'étudiant de choisir l'heure exacte
+                if (durationMs > 3600000) {
+                    const choice = await showTimeSlotSelectionModal(info.event, teacherName, subject);
+                    if (!choice) return; // L'utilisateur a annulé
+                    
+                    // Utiliser l'heure choisie au lieu du créneau complet
+                    const slotData = {
+                        availability_id: info.event.extendedProps.availability_id,
+                        user_id: currentUser.id,
+                        teacher_id: teacherId,
+                        subject: subject,
+                        start_time: choice.start_time,
+                        end_time: choice.end_time,
+                        teacher_name: teacherName
+                    };
+                    
+                    // Continuer avec la logique normale de réservation
+                    proceedWithBooking(slotData, isOneHour);
+                    return;
+                }
+
+                // Créneau d'1 heure normal
+                const slotData = {
+                    availability_id: info.event.extendedProps.availability_id,
+                    user_id: currentUser.id,
+                    teacher_id: teacherId,
+                    subject: subject,
+                    start_time: info.event.startStr,
+                    end_time: info.event.endStr,
+                    teacher_name: teacherName
+                };
+                
+                // Continuer avec la logique normale
+                await proceedWithBooking(slotData, isOneHour);
+
+            // --- Cancellation Flow ---
+            } else if (info.event.extendedProps.appointment_id && info.event.title === 'Mon Cours') {
+                const appointment_id = info.event.extendedProps.appointment_id;
+                if (confirm("Voulez-vous vraiment annuler ce cours ?")) {
+                    try {
+                        const response = await fetch(`${API_URL}/appointments/${appointment_id}`, {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ user_id: currentUser.id })
+                        });
+                        const result = await response.json();
+                        if (response.ok) {
+                            showNotification('Cours annulé avec succès !', 'success');
+                            teacherAvailabilityCalendar.refetchEvents();
+                        } else {
+                            showNotification(`Erreur: ${result.message}`, 'error');
+                        }
+                    } catch (error) {
+                        console.error('Erreur lors de l\'annulation:', error);
+                        showNotification('Impossible de contacter le serveur', 'error');
+                    }
+                }
+            }
+        }
+    });
+
+    teacherAvailabilityCalendar.render();
+}
+
+// Nouvelle fonction pour permettre aux étudiants de choisir l'heure exacte dans un gros créneau
+function showTimeSlotSelectionModal(event, teacherName, subject) {
+    return new Promise((resolve) => {
+        const startDate = new Date(event.start);
+        const endDate = new Date(event.end);
+        
+        // Créer le modal
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        `;
+
+        const modalContent = document.createElement('div');
+        modalContent.style.cssText = `
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        `;
+
+        // Générer les créneaux d'1 heure disponibles
+        const timeSlots = [];
+        let currentTime = new Date(startDate);
+        
+        while (currentTime < endDate) {
+            const slotEnd = new Date(currentTime.getTime() + 60 * 60 * 1000); // +1 heure
+            if (slotEnd <= endDate) {
+                timeSlots.push({
+                    start: new Date(currentTime),
+                    end: new Date(slotEnd),
+                    start_time: currentTime.toISOString(),
+                    end_time: slotEnd.toISOString()
+                });
+            }
+            currentTime = new Date(currentTime.getTime() + 60 * 60 * 1000);
+        }
+
+        const dateStr = startDate.toLocaleDateString('fr-FR', { 
+            weekday: 'long', 
+            day: 'numeric', 
+            month: 'long' 
+        });
+
+        modalContent.innerHTML = `
+            <h3 style="margin-top: 0; color: #333;">Choisissez votre créneau d'1 heure</h3>
+            <p><strong>${teacherName}</strong> - ${subject}</p>
+            <p>${dateStr}</p>
+            <p style="color: #666; font-size: 0.9rem;">Sélectionnez l'heure de début de votre cours d'1 heure :</p>
+            <div id="time-slots-container" style="max-height: 300px; overflow-y: auto; margin: 1.5rem 0;"></div>
+            <button id="cancelBtn" style="
+                background: #6c757d;
+                color: white;
+                border: none;
+                padding: 0.75rem 1.5rem;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-top: 1rem;
+            ">Annuler</button>
+        `;
+
+        const slotsContainer = modalContent.querySelector('#time-slots-container');
+        
+        timeSlots.forEach((slot, index) => {
+            const slotButton = document.createElement('button');
+            slotButton.style.cssText = `
+                display: block;
+                width: 100%;
+                padding: 1rem;
+                margin-bottom: 0.5rem;
+                background: #f8f9fa;
+                border: 2px solid #e9ecef;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1rem;
+                transition: all 0.2s ease;
+            `;
+            
+            // Fix timezone display - subtract 2 hours to match calendar
+            const correctedSlotStart = new Date(slot.start.getTime() - (2 * 60 * 60 * 1000));
+            const correctedSlotEnd = new Date(slot.end.getTime() - (2 * 60 * 60 * 1000));
+            
+            const startTime = correctedSlotStart.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+            const endTime = correctedSlotEnd.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+            
+            slotButton.innerHTML = `
+                <strong>${startTime} - ${endTime}</strong><br>
+                <small style="color: #666;">1 heure de cours</small>
+            `;
+            
+            slotButton.onmouseenter = () => {
+                slotButton.style.backgroundColor = '#e7f3ff';
+                slotButton.style.borderColor = '#007bff';
+            };
+            
+            slotButton.onmouseleave = () => {
+                slotButton.style.backgroundColor = '#f8f9fa';
+                slotButton.style.borderColor = '#e9ecef';
+            };
+            
+            slotButton.onclick = () => {
+                document.body.removeChild(modal);
+                resolve(slot);
+            };
+            
+            slotsContainer.appendChild(slotButton);
+        });
+
+        modal.appendChild(modalContent);
+        document.body.appendChild(modal);
+
+        // Fonction de nettoyage
+        const cleanup = () => {
+            if (document.body.contains(modal)) {
+                document.body.removeChild(modal);
+            }
+        };
+
+        // Bouton annuler
+        document.getElementById('cancelBtn').onclick = () => {
+            cleanup();
+            resolve(null);
+        };
+
+        // Fermer en cliquant à l'extérieur
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                cleanup();
+                resolve(null);
+            }
+        };
+    });
+}
+
+// Fonction pour gérer la logique de réservation (crédit, panier, paiement immédiat)
+async function proceedWithBooking(slotData, isOneHour) {
+    // --- Credit Booking Flow (Only for one-hour slots) ---
+    if (currentUser && currentUser.visio_credits > 0 && isOneHour) {
+        const choice = confirm(`Vous avez ${currentUser.visio_credits} crédit(s) visio. Cliquez OK pour utiliser un crédit, ou Annuler pour voir les autres options.`);
+        
+        if (choice) {
+            const bookingData = {
+                user_id: currentUser.id,
+                teacher_id: slotData.teacher_id,
+                subject: slotData.subject,
+                start_time: slotData.start_time,
+                end_time: slotData.end_time,
+                availability_id: slotData.availability_id,
+                title: `Cours de ${slotData.subject} avec ${slotData.teacher_name}`
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/book-with-credit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    showNotification('Cours réservé avec votre crédit ! ✅', 'success');
+                    currentUser.visio_credits -= 1; // Update local user object
+                    storeUserSession(); // Save updated user to session storage
+                    teacherAvailabilityCalendar.refetchEvents();
+                } else {
+                    throw new Error(result.message || 'Failed to book with credit.');
+                }
+            } catch (error) {
+                console.error('Error booking with credit:', error);
+                showNotification(`Erreur: ${error.message}`, 'error');
+            }
+            return; // Exit after successful credit booking
+        }
+        // If user chose "Cancel", continue to show other options
+    }
+
+    // --- Show Choice Modal: Add to Cart vs Immediate Payment ---
+    const userChoice = await showBookingOptionsModal(slotData);
+    
+    if (userChoice === 'cart') {
+        addToCart(slotData);
+    } else if (userChoice === 'immediate') {
+        // --- Immediate Stripe Payment ---
+        try {
+            const response = await fetch(`${API_URL}/create-checkout-session`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(slotData)
+            });
+
+            if (!response.ok) {
+                const errorResult = await response.json();
+                throw new Error(errorResult.message || 'Failed to create checkout session.');
+            }
+
+            const session = await response.json();
+            window.location.href = session.url; // Redirect to Stripe
+
+        } catch (error) {
+            console.error('Error initiating Stripe checkout:', error);
+            showNotification(`Erreur: Impossible de démarrer le paiement. ${error.message}`, 'error');
+        }
+    }
+    // If userChoice is 'cancel' or null, do nothing
+}
+
+async function showFreeCallPage() {
+    // Vérifier que l'utilisateur est connecté
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour accéder aux appels gratuits.");
+        showAuthModal(() => showFreeCallPage());
+        return;
+    }
+    
+    showOnly('free-call-page');
+    try {
+        const response = await fetch(`${API_URL}/teachers`);
+        if (!response.ok) throw new Error('Failed to fetch teachers.');
+        const teachers = await response.json();
+        if (teachers.length === 0) {
+            document.getElementById('calendar-free-call').innerHTML = '<p>Aucun tuteur n\'est disponible pour le moment.</p>';
+            return;
+        }
+        // Pour les appels gratuits, afficher toutes les disponibilités de tous les professeurs
+        initializeFreeCallCalendar(teachers);
+    } catch (error) {
+        console.error('Error setting up free call page:', error);
+        document.getElementById('calendar-free-call').innerHTML = '<p>Une erreur est survenue lors du chargement des disponibilités. Veuillez réessayer plus tard.</p>';
+    }
+}
+
+let freeCallCalendarInstance = null;
+function initializeFreeCallCalendar(teachers) {
+    const calendarEl = document.getElementById('calendar-free-call');
+    if (freeCallCalendarInstance) {
+        freeCallCalendarInstance.destroy();
+    }
+
+    freeCallCalendarInstance = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'listWeek', // Force la vue en liste pour éviter les chevauchements
+        locale: 'fr',
+        timeZone: 'local',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'listWeek,listDay' // Seulement les vues en liste
+        },
+        height: 'auto', // Hauteur automatique pour la liste
+        aspectRatio: 1.0,
+        slotDuration: '01:00:00',
+        snapDuration: '01:00:00',
+        slotLabelInterval: '01:00:00',
+        events: function(fetchInfo, successCallback, failureCallback) {
+            // Vérifier que l'utilisateur est connecté
+            if (!currentUser || !currentUser.id) {
+                console.error('❌ User not logged in for free call calendar');
+                failureCallback('User not logged in');
+                return;
+            }
+            
+            // Récupérer les disponibilités de TOUS les professeurs pour toutes leurs matières
+            const availabilityPromises = [];
+            const teacherEmailMap = new Map(); // Stocker les emails des professeurs
+            
+            teachers.forEach(teacher => {
+                if (teacher.subjects && teacher.subjects.length > 0) {
+                    teacher.subjects.forEach(subject => {
+                        availabilityPromises.push(
+                            fetch(`${API_URL}/availability/${teacher.id}?subject=${subject}`)
+                                .then(res => res.json())
+                                .then(availabilities => ({
+                                    teacherId: teacher.id,
+                                    teacherName: teacher.name,
+                                    teacherEmail: teacher.email || '', // Récupérer l'email si disponible
+                                    subject: subject,
+                                    availabilities: availabilities
+                                }))
+                                .catch(error => {
+                                    console.error(`Error fetching availability for ${teacher.name} - ${subject}:`, error);
+                                    return {
+                                        teacherId: teacher.id,
+                                        teacherName: teacher.name,
+                                        teacherEmail: teacher.email || '',
+                                        subject: subject,
+                                        availabilities: []
+                                    };
+                                })
+                        );
+                    });
+                }
+            });
+            
+            Promise.all([
+                Promise.all(availabilityPromises),
+                fetch(`${API_URL}/appointments?user_id=${currentUser.id}&type=free_call`).then(res => res.json())
+            ]).then(([allTeacherAvailabilities, appointments]) => {
+                const availabilityEvents = allTeacherAvailabilities.flatMap(teacherData => 
+                    teacherData.availabilities.map(availability => ({
+                        id: `avail-${availability.id}`,
+                        availability_id: availability.id,
+                        teacher_id: teacherData.teacherId,
+                        teacher_name: teacherData.teacherName,
+                        teacher_email: teacherData.teacherEmail,
+                        subject: teacherData.subject,
+                        title: `📞 ${teacherData.teacherName} - ${teacherData.subject}`,
+                        start: availability.start,
+                        end: availability.end,
+                        color: '#28a745',
+                        textColor: 'white'
+                    }))
+                );
+                
+                const appointmentEvents = appointments.map(app => ({
+                    id: `appt-${app.id}`,
+                    appointment_id: app.id,
+                    title: 'Mon Appel Gratuit',
+                    start: app.start,
+                    end: app.end,
+                    color: '#dc3545'
+                }));
+                
+                successCallback(availabilityEvents.concat(appointmentEvents));
+            }).catch(failureCallback);
+        },
+        eventClick: async function(info) {
+            if (info.event.extendedProps.availability_id) {
+                const availability_id = info.event.extendedProps.availability_id;
+                const teacher_id = info.event.extendedProps.teacher_id;
+                const teacher_name = info.event.extendedProps.teacher_name;
+                const subject = info.event.extendedProps.subject;
+                
+                const startDate = info.event.start;
+                const endDate = info.event.end;
+                
+                // Vérifier si c'est un créneau de plus d'1 heure (comme pour les cours payants)
+                const durationInHours = (endDate - startDate) / (1000 * 60 * 60);
+                
+                if (durationInHours > 1) {
+                    // Utiliser le même système de modal que pour les cours payants
+                    const choice = await showFreeCallTimeSlotSelectionModal(info.event, teacher_name, subject);
+                    if (choice && choice.selectedSlots && choice.selectedSlots.length > 0) {
+                        // Réserver le premier créneau sélectionné (les appels gratuits sont limités à 1 créneaux)
+                        const slot = choice.selectedSlots[0];
+                        await bookFreeCall(slot, teacher_id, teacher_name, subject, availability_id);
+                    }
+                } else {
+                    // Créneau d'1 heure normal
+                    const slotData = {
+                        availability_id: info.event.extendedProps.availability_id,
+                        user_id: currentUser.id,
+                        teacher_id: teacher_id,
+                        subject: subject,
+                        start_time: startDate.toISOString().replace('Z', ''),
+                        end_time: endDate.toISOString().replace('Z', ''),
+                        teacher_name: teacher_name
+                    };
+                    
+                    // Réserver directement
+                    await bookFreeCall(slotData, teacher_id, teacher_name, subject, availability_id);
+                }
+            } else if (info.event.extendedProps.appointment_id) {
+                const appointment_id = info.event.extendedProps.appointment_id;
+                if (confirm("Voulez-vous vraiment annuler ce rendez-vous ?")) {
+                    try {
+                        const response = await fetch(`${API_URL}/appointments/${appointment_id}`, {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ user_id: currentUser.id })
+                        });
+                        const result = await response.json();
+                        if (response.ok) {
+                            showNotification('Rendez-vous annulé avec succès !', 'success');
+                            freeCallCalendarInstance.refetchEvents();
+                        } else {
+                            showNotification(`Erreur: ${result.message}`, 'error');
+                        }
+                    } catch (error) {
+                        console.error('Erreur lors de l\'annulation:', error);
+                        showNotification('Impossible de contacter le serveur', 'error');
+                    }
+                }
+            }
+        }
+    });
+
+    freeCallCalendarInstance.render();
+}
+
+// Modal de sélection de créneaux pour appels gratuits (adapté du système des cours payants)
+function showFreeCallTimeSlotSelectionModal(event, teacherName, subject) {
+    return new Promise((resolve) => {
+        const startDate = new Date(event.start);
+        const endDate = new Date(event.end);
+        
+        const modalContent = document.createElement('div');
+        modalContent.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 10000;
+            max-width: 500px;
+            width: 90%;
+        `;
+        
+        // Créer les créneaux d'1 heure
+        const slots = [];
+        let currentTime = new Date(startDate);
+        
+        while (currentTime < endDate) {
+            const slotEnd = new Date(currentTime.getTime() + 60 * 60 * 1000); // +1 heure
+            if (slotEnd <= endDate) {
+                const startHour = currentTime.getHours();
+                const endHour = slotEnd.getHours();
+                
+                slots.push({
+                    start: new Date(currentTime),
+                    end: new Date(slotEnd),
+                    start_time: currentTime.toISOString().replace('Z', ''),
+                    end_time: slotEnd.toISOString().replace('Z', ''),
+                    display: `${startHour}h - ${endHour}h`
+                });
+            }
+            currentTime = new Date(currentTime.getTime() + 60 * 60 * 1000);
+        }
+
+        const dateStr = startDate.toLocaleDateString('fr-FR', { 
+            weekday: 'long', 
+            day: 'numeric', 
+            month: 'long' 
+        });
+
+        modalContent.innerHTML = `
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <h3 style="color: #333; margin-bottom: 0.5rem;">📞 Réserver un appel gratuit</h3>
+                <p style="color: #666; margin: 0;"><strong>${teacherName}</strong> - ${subject}</p>
+                <p style="color: #666; margin: 0.5rem 0 0 0;">${dateStr}</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <p style="color: #333; font-weight: 500; margin-bottom: 1rem;">Sélectionnez votre créneau d'1 heure :</p>
+                <div id="timeSlots" style="display: grid; gap: 0.5rem;">
+                    ${slots.map((slot, index) => `
+                        <label style="display: flex; align-items: center; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.3s;">
+                            <input type="radio" name="timeSlot" value="${index}" style="margin-right: 0.75rem;">
+                            <span>${slot.display}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button id="cancelSelection" style="padding: 0.75rem 1.5rem; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">Annuler</button>
+                <button id="confirmSelection" style="padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #9a13a7, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer;">Réserver</button>
+            </div>
+        `;
+        
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+        `;
+        
+        document.body.appendChild(overlay);
+        document.body.appendChild(modalContent);
+        
+        // Gestion des styles hover pour les créneaux
+        const labels = modalContent.querySelectorAll('label');
+        labels.forEach(label => {
+            const radio = label.querySelector('input[type="radio"]');
+            label.addEventListener('mouseenter', () => {
+                if (!radio.checked) {
+                    label.style.borderColor = '#9a13a7';
+                    label.style.backgroundColor = 'rgba(154, 19, 167, 0.05)';
+                }
+            });
+            label.addEventListener('mouseleave', () => {
+                if (!radio.checked) {
+                    label.style.borderColor = '#e2e8f0';
+                    label.style.backgroundColor = 'white';
+                }
+            });
+            radio.addEventListener('change', () => {
+                labels.forEach(l => {
+                    l.style.borderColor = '#e2e8f0';
+                    l.style.backgroundColor = 'white';
+                });
+                if (radio.checked) {
+                    label.style.borderColor = '#9a13a7';
+                    label.style.backgroundColor = 'rgba(154, 19, 167, 0.1)';
+                }
+            });
+        });
+        
+        const cleanup = () => {
+            document.body.removeChild(overlay);
+            document.body.removeChild(modalContent);
+        };
+        
+        modalContent.querySelector('#cancelSelection').addEventListener('click', () => {
+            cleanup();
+            resolve(null);
+        });
+        
+        modalContent.querySelector('#confirmSelection').addEventListener('click', () => {
+            const selectedRadio = modalContent.querySelector('input[name="timeSlot"]:checked');
+            if (!selectedRadio) {
+                alert('Veuillez sélectionner un créneau horaire.');
+                return;
+            }
+            
+            const selectedSlot = slots[selectedRadio.value];
+            cleanup();
+            resolve({
+                selectedSlots: [selectedSlot]
+            });
+        });
+        
+        overlay.addEventListener('click', () => {
+            cleanup();
+            resolve(null);
+        });
+    });
+}
+
+// Fonction pour réserver un appel gratuit
+async function bookFreeCall(slot, teacher_id, teacher_name, subject, availability_id) {
+    const eventData = {
+        title: `Appel Gratuit - ${currentUser.name}`,
+        start_time: slot.start_time, 
+        end_time: slot.end_time,
+        type: 'free_call',
+        user_id: currentUser.id,
+        teacher_id: teacher_id,
+        subject: subject, 
+        availability_id: availability_id,
+        student_name: currentUser.name,
+        student_email: currentUser.email,
+        teacher_name: teacher_name
+    };
+    
+    try {
+        const response = await fetch(`${API_URL}/appointments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(eventData)
+        });
+        const result = await response.json();
+        if (response.ok) {
+            showNotification('Votre appel gratuit a été réservé avec succès ! 🎉', 'success');
+            freeCallCalendarInstance.refetchEvents();
+        } else {
+            console.log('❌ Free call booking failed:', result);
+            if (response.status === 409) {
+                showNotification('Ce créneau horaire est déjà réservé par un autre utilisateur. Veuillez choisir un autre créneau.', 'warning');
+            } else if (response.status === 403) {
+                showNotification('Vous avez déjà bénéficié de votre appel gratuit.', 'warning');
+            } else {
+                showNotification(`Erreur lors de la réservation: ${result.message}`, 'error');
+            }
+            freeCallCalendarInstance.refetchEvents();
+        }
+    } catch (error) {
+        console.error('Erreur lors de la réservation:', error);
+        showNotification('Impossible de contacter le serveur.', 'error');
+    }
+}
+
+async function contactHotline() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour contacter la hotline.");
+        showAuthModal(() => contactHotline());
+        return;
+    }
+
+    // Client-side check first for quick feedback
+    if (!hasPrepachatAccess(currentUser)) {
+        alert("Vous n'avez pas accès à PrepaChat. Veuillez souscrire à une offre pour contacter la hotline.");
+        return;
+    }
+
+    // Server-side check to consume credit and as a final verification
+    try {
+        const response = await fetch(`${API_URL}/use-prepachat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: currentUser.id }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            // Refresh user data in session storage if a credit was used
+            if (result.message.includes('credit used')) {
+                currentUser.prepachat_credits -= 1;
+                storeUserSession();
+            }
+            // Ouvrir PrepaChat dans le dashboard
+            redirectToPrepaChat();
+        } else {
+            // This might happen if credits run out between page load and click
+            throw new Error(result.message || 'Failed to verify access with server.');
+        }
+    } catch (error) {
+        console.error('Error contacting hotline:', error);
+        alert(`Erreur: ${error.message}`);
+    }
+}
+
+// --- Session and Initialization ---
+
+async function refreshUserData() {
+    if (!currentUser) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/user/${currentUser.id}`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        if (response.ok) {
+            const updatedUser = await response.json();
+            currentUser = updatedUser;
+            storeUserSession();
+            console.log('User data refreshed:', currentUser);
+        } else {
+            console.error('Failed to refresh user data');
+        }
+    } catch (error) {
+        console.error('Error refreshing user data:', error);
+    }
+}
+
+async function fetchUserFromSession() {
+    console.log('🔄 Tentative de récupération de la session utilisateur...');
+    try {
+        const response = await fetch(`${API_URL}/current_user`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include'
+        });
+        
+        console.log('📡 Statut réponse session:', response.status);
+
+        if (response.ok) {
+            const data = await response.json();
+            console.log('📦 Données session reçues:', data);
+            if (data.user) {
+                currentUser = data.user;
+                storeUserSession();
+                console.log('✅ Utilisateur connecté:', currentUser.email);
+                return currentUser;
+            } else {
+                console.warn('⚠️ Pas d\'utilisateur dans la réponse session');
+            }
+        } else {
+            console.warn('❌ Erreur réponse session:', response.statusText);
+        }
+    } catch (error) {
+        console.error('❌ Erreur fetchUserFromSession:', error);
+    }
+    return null;
+}
+
+// Debug function to help troubleshoot resource access
+window.debugUserResources = function() {
+    if (!currentUser) {
+        console.log('❌ No user logged in');
+        return;
+    }
+    
+    console.log('👤 Current user:', currentUser);
+    console.log('📁 Purchased fiches:', currentUser.purchased_fiches);
+    console.log('🔓 Has all resources access:', currentUser.has_all_resources_access);
+    
+    if (currentUser.purchased_fiches && currentUser.purchased_fiches.length > 0) {
+        console.log('✅ User has purchased fiches');
+        currentUser.purchased_fiches.forEach((fiche, index) => {
+            console.log(`   ${index + 1}. ${fiche}`);
+        });
+    } else {
+        console.log('❌ User has no purchased fiches');
+    }
+};
+
+function storeUserSession() {
+    if (currentUser) {
+        sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+    } else {
+        sessionStorage.removeItem('currentUser');
+    }
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('authModal');
+    if (event.target === modal) {
+        closeAuthModal();
+    }
+}
+
+// --- "Pack Coaching" Modal Functions ---
+
+function showCoachingModal() {
+    document.getElementById('coachingModal').style.display = 'block';
+}
+
+function closeCoachingModal() {
+    document.getElementById('coachingModal').style.display = 'none';
+}
+
+function handleCoachingPurchase() {
+    // This function will call the existing subscription endpoint
+    // but with a new plan identifier.
+    subscribe('coaching');
+}
+
+
+// --- "Pack Ressource & IA" Modal Functions ---
+
+function showRessourceIaModal() {
+    document.getElementById('ressourceIaModal').style.display = 'block';
+}
+
+function closeRessourceIaModal() {
+    document.getElementById('ressourceIaModal').style.display = 'none';
+}
+
+function handleRessourceIaPurchase() {
+    subscribe('ressource_ia');
+}
+
+
+function showFullAccessModal() {
+    document.getElementById('fullAccessModal').style.display = 'block';
+}
+
+function closeFullAccessModal() {
+    document.getElementById('fullAccessModal').style.display = 'none';
+}
+
+function handleFullAccessPurchase() {
+    subscribe('full_access');
+}
+
+
+// --- "Pack Découverte" Modal Functions ---
+
+function showDecouverteModal() {
+    document.getElementById('decouverteModal').style.display = 'block';
+}
+
+function closeDecouverteModal() {
+    document.getElementById('decouverteModal').style.display = 'none';
+}
+
+async function handleDecouvertePurchase() {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour continuer.");
+        return;
+    }
+
+    const selectedBot = document.getElementById('iaBotSelect').value;
+    const selectedPack = document.getElementById('packDecouverteSelect').value;
+    const data = {
+        userId: currentUser.id,
+        iaBot: selectedBot,
+        packChoice: selectedPack
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/create-decouverte-checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Failed to create checkout session for Pack Découverte.');
+        }
+
+        const session = await response.json();
+        window.location.href = session.url; // Redirect to Stripe
+    } catch (error) {
+        console.error('Error initiating Pack Découverte checkout:', error);
+        alert(`Erreur: Impossible de démarrer le paiement. ${error.message}`);
+    }
+}
+
+// --- Fiches Modals Functions ---
+
+function showFichesModal(modalId) {
+    if (!currentUser) {
+        alert("Veuillez vous connecter ou vous inscrire pour acheter des fiches.");
+        showAuthModal(() => showFichesModal(modalId));
+        return;
+    }
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'block';
+    }
+}
+
+function closeFichesModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function calculateFichesTotal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+
+    const checkboxes = modal.querySelectorAll('.fiches-options input[type="checkbox"]:checked');
+    let total = 0;
+    checkboxes.forEach(cb => {
+        total += parseFloat(cb.dataset.price);
+    });
+
+    const totalPriceSpan = document.getElementById(`${modalId}-total`);
+    if (totalPriceSpan) {
+        totalPriceSpan.textContent = total.toFixed(2).replace('.', ',');
+    }
+}
+
+async function handleFichesPurchase(modalId) {
+    if (!currentUser) {
+        alert("Session expirée. Veuillez vous reconnecter.");
+        showAuthModal(() => handleFichesPurchase(modalId));
+        return;
+    }
+
+    const modal = document.getElementById(modalId);
+    const selectedCheckboxes = modal.querySelectorAll('.fiches-options input[type="checkbox"]:checked');
+
+    if (selectedCheckboxes.length === 0) {
+        alert("Veuillez sélectionner au moins une fiche avant de continuer.");
+        return;
+    }
+
+    const items = [];
+    selectedCheckboxes.forEach(cb => {
+        items.push({
+            price: cb.dataset.price,
+            file: cb.dataset.file,
+            name: cb.nextElementSibling.textContent // The label text
+        });
+    });
+
+    const data = {
+        userId: currentUser.id,
+        items: items
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/create-fiches-checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Failed to create checkout session for fiches.');
+        }
+
+        const session = await response.json();
+        window.location.href = session.url; // Redirect to Stripe
+    } catch (error) {
+        console.error('Error initiating fiches checkout:', error);
+        alert(`Erreur: Impossible de démarrer le paiement. ${error.message}`);
+    }
+}
+
+
+function initializeSessionAndUI() {
+    const storedUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+    const accountButton = document.querySelector('header .cta-button');
+    
+    // Si pas de bouton compte dans le header (par exemple sur chat.html), on sort silencieusement
+    if (!accountButton) {
+        return;
+    }
+    
+    if (storedUser) {
+        currentUser = storedUser;
+        accountButton.textContent = 'Dashboard';
+        // Automatically refresh user data when initializing session
+        refreshUserData();
+    } else {
+        currentUser = null;
+        accountButton.textContent = 'Mon compte';
+    }
+}
+
+
+// --- PrepAI Purchase Functions ---
+
+async function purchasePrepAI(optionType) {
+    if (!currentUser) {
+        alert("Veuillez vous connecter pour continuer.");
+        showAuthModal(() => purchasePrepAI(optionType));
+        return;
+    }
+
+    const options = {
+        'bot-formation': {
+            name: 'Bot IA + Formation',
+            price: 99.99,
+            description: 'Accès complet aux Bots IA + 1h de formation visio'
+        },
+        'bot-only': {
+            name: 'Bot IA',
+            price: 89.99,
+            description: 'Accès aux Bots IA uniquement'
+        },
+        'formation-only': {
+            name: 'Formation IA',
+            price: 29.99,
+            description: '1h de formation visio personnalisée'
+        }
+    };
+
+    const selectedOption = options[optionType];
+    if (!selectedOption) {
+        alert("Option non reconnue.");
+        return;
+    }
+
+    const data = {
+        userId: currentUser.id,
+        optionType: optionType,
+        productName: selectedOption.name,
+        price: selectedOption.price,
+        description: selectedOption.description
+    };
+
+    try {
+        const response = await fetch(`${API_URL}/create-prepai-checkout`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+            const errorResult = await response.json();
+            throw new Error(errorResult.message || 'Failed to create checkout session for PrepAI.');
+        }
+
+        const session = await response.json();
+        window.location.href = session.url; // Redirect to Stripe
+    } catch (error) {
+        console.error('Error initiating PrepAI checkout:', error);
+        alert(`Erreur: Impossible de démarrer le paiement. ${error.message}`);
+    }
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeSessionAndUI();
+
+    // Check for localStorage flag to show PrepAI purchase page
+    if (localStorage.getItem('showPrepAIPurchase') === 'true') {
+        localStorage.removeItem('showPrepAIPurchase'); // Clean up
+        showOnly('prepai-purchase-page');
+    }
+
+    // Check for #dashboard hash to auto-show dashboard on redirect from success page
+    else if (window.location.hash === '#dashboard') {
+        if (currentUser) {
+            showDashboard();
+        }
+        // Clean up the URL hash
+        history.pushState({}, document.title, window.location.pathname + window.location.search);
+    }
+    else if (window.location.hash === '#privacy-page') {
+        showPrivacyPage();
+    }
+    else if (window.location.hash === '#legal-page') {
+        showLegalPage();
+    }
+    else if (window.location.hash === '#values') {
+        showValuesPage();
+    }
+
+    // This event fires every time the page is displayed, including back/forward navigation.
+    // This is key to refreshing the user state after returning from the Stripe success page.
+    window.addEventListener('pageshow', function(event) {
+        console.log("pageshow event triggered. Re-initializing session from sessionStorage.");
+        initializeSessionAndUI();
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // --- Event Listeners for Modals ---
+    const decouverteButton = document.getElementById('choisir-pack-decouverte');
+    if (decouverteButton) {
+        decouverteButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (!currentUser) {
+                alert("Veuillez vous connecter ou vous inscrire pour choisir ce pack.");
+                showAuthModal(() => showDecouverteModal());
+            } else {
+                showDecouverteModal();
+            }
+        });
+    }
+
+    const confirmDecouverteButton = document.getElementById('confirm-decouverte-purchase');
+    if (confirmDecouverteButton) {
+        confirmDecouverteButton.addEventListener('click', handleDecouvertePurchase);
+    }
+
+    const confirmRechargeCreditsButton = document.getElementById('confirm-recharge-credits');
+    if (confirmRechargeCreditsButton) {
+        confirmRechargeCreditsButton.addEventListener('click', handleRechargeCredits);
+    }
+
+    // Add closing functionality to all modals
+    window.addEventListener('click', function(event) {
+        const decouverteModal = document.getElementById('decouverteModal');
+        if (event.target === decouverteModal) {
+            closeDecouverteModal();
+        }
+        const coachingModal = document.getElementById('coachingModal');
+        if (event.target === coachingModal) {
+            closeCoachingModal();
+        }
+        const ressourceIaModal = document.getElementById('ressourceIaModal');
+        if (event.target === ressourceIaModal) {
+            closeRessourceIaModal();
+        }
+        const fullAccessModal = document.getElementById('fullAccessModal');
+        if (event.target === fullAccessModal) {
+            closeFullAccessModal();
+        }
+        // --- Fiches Modals (Click Outside) ---
+        const fichesModals = ['fichesHggModal', 'fichesLanguesModal', 'fichesMathsModal'];
+        fichesModals.forEach(modalId => {
+            const modal = document.getElementById(modalId);
+            if (event.target === modal) {
+                closeFichesModal(modalId);
+            }
+        });
+    });
+
+    const coachingButton = document.getElementById('choisir-pack-coaching');
+    if (coachingButton) {
+        coachingButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (!currentUser) {
+                alert("Veuillez vous connecter ou vous inscrire pour souscrire.");
+                showAuthModal(() => showCoachingModal());
+            } else {
+                showCoachingModal();
+            }
+        });
+    }
+
+    const confirmCoachingButton = document.getElementById('confirm-coaching-purchase');
+    if (confirmCoachingButton) {
+        confirmCoachingButton.addEventListener('click', handleCoachingPurchase);
+    }
+
+    const ressourceIaButton = document.getElementById('choisir-pack-ressource-ia');
+    if (ressourceIaButton) {
+        ressourceIaButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (!currentUser) {
+                alert("Veuillez vous connecter ou vous inscrire pour souscrire.");
+                showAuthModal(() => showRessourceIaModal());
+            } else {
+                showRessourceIaModal();
+            }
+        });
+    }
+
+    const confirmRessourceIaButton = document.getElementById('confirm-ressource-ia-purchase');
+    if (confirmRessourceIaButton) {
+        confirmRessourceIaButton.addEventListener('click', handleRessourceIaPurchase);
+    }
+
+    const fullAccessButton = document.getElementById('choisir-pack-full-access');
+    if (fullAccessButton) {
+        fullAccessButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            if (!currentUser) {
+                alert("Veuillez vous connecter ou vous inscrire pour souscrire.");
+                showAuthModal(() => showFullAccessModal());
+            } else {
+                showFullAccessModal();
+            }
+        });
+    }
+
+    const confirmFullAccessButton = document.getElementById('confirm-full-access-purchase');
+    if (confirmFullAccessButton) {
+        confirmFullAccessButton.addEventListener('click', handleFullAccessPurchase);
+    }
+
+    // --- Fiches Modals Event Listeners ---
+    const fichesBtnIds = {
+        'choisir-fiches-hgg': 'fichesHggModal',
+        'choisir-fiches-langues': 'fichesLanguesModal',
+        'choisir-fiches-esh': 'fichesEshModal',
+        'choisir-fiches-maths': 'fichesMathsModal',
+        'choisir-fiches-cg-philo': 'fichesCgPhiloModal'
+    };
+
+    for (const btnId in fichesBtnIds) {
+        const button = document.getElementById(btnId);
+        if (button) {
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                showFichesModal(fichesBtnIds[btnId]);
+            });
+        }
+    }
+
+    document.querySelectorAll('.fiches-options input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', (event) => {
+            const modalId = event.target.closest('.fiches-options').dataset.modalId;
+            if(modalId) calculateFichesTotal(modalId);
+        });
+    });
+    
+    const confirmPurchaseBtns = {
+        'confirm-fiches-hgg-purchase': 'fichesHggModal',
+        'confirm-fiches-langues-purchase': 'fichesLanguesModal',
+        'confirm-fiches-esh-purchase': 'fichesEshModal',
+        'confirm-fiches-maths-purchase': 'fichesMathsModal',
+        'confirm-fiches-cg-philo-purchase': 'fichesCgPhiloModal'
+    };
+
+    for (const btnId in confirmPurchaseBtns) {
+        const button = document.getElementById(btnId);
+        if (button) {
+            button.addEventListener('click', () => handleFichesPurchase(confirmPurchaseBtns[btnId]));
+        }
+    }
+    
+    // Cart checkout button event listener
+    const cartCheckoutBtn = document.getElementById('cart-checkout-btn');
+    if (cartCheckoutBtn) {
+        cartCheckoutBtn.addEventListener('click', proceedToCartCheckout);
+    }
+
+    // Initialize cart display on page load
+    updateCartDisplay();
+
+    // Handle window resize for calendar responsiveness
+    window.addEventListener('resize', function() {
+        // Update calendar views on screen resize
+        setTimeout(() => {
+            if (availabilityCalendar) {
+                const isMobile = window.innerWidth < 768;
+                availabilityCalendar.changeView(isMobile ? 'listWeek' : 'timeGridWeek');
+                availabilityCalendar.setOption('height', isMobile ? 'auto' : 600);
+            }
+            if (teacherAvailabilityCalendar) {
+                const isMobile = window.innerWidth < 768;
+                teacherAvailabilityCalendar.changeView(isMobile ? 'listWeek' : 'timeGridWeek');
+                teacherAvailabilityCalendar.setOption('height', isMobile ? 'auto' : 600);
+            }
+            if (freeCallCalendarInstance) {
+                const isMobile = window.innerWidth < 768;
+                freeCallCalendarInstance.changeView(isMobile ? 'listWeek' : 'timeGridWeek');
+                freeCallCalendarInstance.setOption('height', isMobile ? 'auto' : 600);
+            }
+        }, 100);
+    });
+});
+
+// Fonctions pour les pages légales et valeurs
+function showValuesPage() {
+    showOnly('values-page');
+    window.scrollTo(0, 0);
+}
+
+function showLegalPage() {
+    showOnly('legal-page');
+    window.scrollTo(0, 0);
+}
+
+function showPrivacyPage() {
+    showOnly('privacy-page');
+    window.scrollTo(0, 0);
+}
+
+// Gestion du widget newsletter flottant
+let newsletterWidgetShown = false;
+let newsletterWidgetHidden = false;
+
+function showNewsletterWidget() {
+    if (!newsletterWidgetShown && !newsletterWidgetHidden) {
+        const widget = document.getElementById('newsletter-widget');
+        if (widget) {
+            widget.style.display = 'block';
+            newsletterWidgetShown = true;
+            
+            // Auto-hide après 10 secondes si pas d'interaction
+            setTimeout(() => {
+                if (newsletterWidgetShown && !newsletterWidgetHidden) {
+                    hideNewsletterWidget();
+                }
+            }, 10000);
+        }
+    }
+}
+
+function hideNewsletterWidget() {
+    const widget = document.getElementById('newsletter-widget');
+    if (widget) {
+        widget.classList.add('hiding');
+        setTimeout(() => {
+            widget.style.display = 'none';
+            widget.classList.remove('hiding');
+        }, 300);
+        newsletterWidgetHidden = true;
+        newsletterWidgetShown = false;
+    }
+}
+
+function openNewsletterLink() {
+    // Rediriger vers le lien Sendinblue de la newsletter
+    const newsletterUrl = 'https://05f4dae5.sibforms.com/serve/MUIFAE8jtPCSXNqEvjQpl7dwILJiYabaEJhfRoXavAINrZv-qFj3RIPocgsYyyXDxrQpoh4EgEHt3nGx62imED30OdqhCYmERE8kxhEmMpSwFlnhZeyIrkuZfIea5ZfHqPllR9MZR1rtM5eBpU87aH0DuFMEXeMtCa6PgJOPpl88J3hXvs435E5NZZMx26QZvJgsn4la9UKkXDx5?fbclid=PAZnRzaANGCUtleHRuA2FlbQIxMQABp5JosVtPfXTalLMGHoBj3DYAFor9kgWB7UYJ7gS6cwwF-3fiQpyLoO39bWLa_aem_556AwXhMezGN2SHNtIBytA';
+    
+    // Ouvrir dans un nouvel onglet
+    window.open(newsletterUrl, '_blank');
+    
+    // Masquer le widget après le clic
+    hideNewsletterWidget();
+}
+
+// Gestion de l'apparition du widget après 2 secondes
+function initNewsletterWidget() {
+    // Afficher le widget après 2 secondes
+    setTimeout(() => {
+        if (!newsletterWidgetShown && !newsletterWidgetHidden) {
+            showNewsletterWidget();
+        }
+    }, 2000);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser le widget newsletter (apparition après 2 secondes)
+    initNewsletterWidget();
+    
+    // Click sur le widget pour ouvrir le lien newsletter
+    const widget = document.getElementById('newsletter-widget');
+    if (widget) {
+        widget.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('widget-close')) {
+                openNewsletterLink();
+            }
+        });
+    }
+});
+
+// Fonctions de téléchargement pour les documents
+function downloadPitch(event) {
+    // Empêcher le comportement par défaut
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    try {
+        console.log('=== OUVERTURE PITCH PDF ===');
+        
+        // Ouvrir le PDF depuis le dossier images
+        window.open('./images/Pitch_finalPrepAct.pdf', '_blank');
+        
+        console.log('PDF pitch ouvert dans un nouvel onglet');
+        
+    } catch (error) {
+        console.error('Erreur lors de l\'ouverture du pitch:', error);
+        alert('❌ Erreur: ' + error.message);
+    }
+    
+    return false;
+}
+
+function downloadBrochure(event) {
+    // Empêcher le comportement par défaut
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    try {
+        console.log('=== OUVERTURE BROCHURE PDF ===');
+        
+        // Ouvrir le PDF depuis le dossier images
+        window.open('./images/Brochure_PrepAct.pdf', '_blank');
+        
+        console.log('PDF brochure ouvert dans un nouvel onglet');
+        
+    } catch (error) {
+        console.error('Erreur lors de l\'ouverture de la brochure:', error);
+        alert('❌ Erreur: ' + error.message);
+    }
+    
+    return false;
+}
+
+// Fonction pour naviguer vers la page des détails IA sans montrer .html dans l'URL
+function showIADetailsPage() {
+    window.location.href = 'ia-details.html';
+}
+
+// Fonctions de redirection vers les modaux d'achat de fiches
+function redirectToFichesHGG() {
+    // Ouvrir directement le modal d'achat des fiches HGG
+    showFichesModal('fichesHggModal');
+}
+
+function redirectToFichesLangues() {
+    // Ouvrir directement le modal d'achat des fiches Langues
+    showFichesModal('fichesLanguesModal');
+}
+
+function redirectToFichesMaths() {
+    // Ouvrir directement le modal d'achat des fiches Maths
+    showFichesModal('fichesMathsModal');
+}
+
+// Fonction pour afficher les modals d'achat de fiches
+function showModal(modalId) {
+    console.log('showModal called with:', modalId);
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'block';
+        console.log('Modal displayed:', modalId);
+    } else {
+        console.error('Modal not found:', modalId);
+    }
+}
+
+// Fonction pour afficher le modal d'essai gratuit 7 jours
+function showFreeTrialModal() {
+    if (!currentUser) {
+        // Si non connecté, afficher le modal de connexion d'abord
+        showAuthModal(() => {
+            showDecouverteModal();
+        });
+        return;
+    }
+    // Si connecté, rediriger vers le pack découverte
+    showDecouverteModal();
+}
+
+// ============================================
+// EXIT INTENT POPUP
+// ============================================
+
+let exitIntentShown = false;
+
+// Fonction pour afficher le popup exit-intent
+function showExitPopup() {
+    // Ne montrer qu'une fois par session
+    if (exitIntentShown || sessionStorage.getItem('exitIntentShown')) {
+        return;
+    }
+    
+    const popup = document.getElementById('exitPopup');
+    if (popup) {
+        popup.style.display = 'block';
+        exitIntentShown = true;
+        sessionStorage.setItem('exitIntentShown', 'true');
+    }
+}
+
+// Fonction pour fermer le popup
+function closeExitPopup() {
+    const popup = document.getElementById('exitPopup');
+    if (popup) {
+        popup.style.display = 'none';
+    }
+}
+
+// Fonction pour réserver la séance gratuite
+function claimFreeSession() {
+    closeExitPopup();
+    if (!currentUser) {
+        showAuthModal(() => {
+            showDecouverteModal();
+        });
+    } else {
+        showDecouverteModal();
+    }
+}
+
+// Détecter l'intention de sortie
+document.addEventListener('mouseout', (e) => {
+    // Vérifier si le curseur sort en haut de la page
+    if (e.clientY < 10 && !exitIntentShown && !sessionStorage.getItem('exitIntentShown')) {
+        showExitPopup();
+    }
+});
+
+// Fermer avec Escape
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeExitPopup();
+    }
+});
+
+// Fermer en cliquant sur l'overlay
+document.addEventListener('click', (e) => {
+    const popup = document.getElementById('exitPopup');
+    if (e.target === popup) {
+        closeExitPopup();
+    }
+});
+
+// Fonction pour fermer les modals d'achat de fiches
+function closeModal(modalId) {
+    console.log('closeModal called with:', modalId);
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('Modal hidden:', modalId);
+    } else {
+        console.error('Modal not found:', modalId);
+    }
+}
