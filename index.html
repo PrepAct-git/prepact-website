@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepAct - Accompagnement Prépa ECG | Tuteurs 100% HEC Paris</title>
+
+    <!-- Meta SEO -->
+    <meta name="description" content="PrepAct accompagne les étudiants en prépa ECG avec des tuteurs 100% HEC Paris. Fiches premium, IA spécialisée, coaching personnalisé pour réussir HEC, ESSEC, ESCP.">
+    <meta name="keywords" content="prépa ECG, HEC, ESSEC, ESCP, tuteurs, fiches révision, coaching">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================================
+           DESIGN SYSTEM & CSS VARIABLES
+        ======================================== */
+        :root {
+            /* Couleurs principales - Dominante Violette */
+            --primary: #9a13a7;
+            --primary-dark: #764ba2;
+            --primary-light: #b84dbf;
+            --primary-ultralight: #f5e8f7;
+
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #9a13a7 0%, #764ba2 100%);
+            --gradient-primary-reverse: linear-gradient(135deg, #764ba2 0%, #9a13a7 100%);
+            --gradient-soft: linear-gradient(135deg, rgba(154, 19, 167, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            --gradient-hero: linear-gradient(135deg, #f5e8f7 0%, #ffffff 50%, #f5e8f7 100%);
+
+            /* Couleurs secondaires */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+
+            /* Grays */
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+
+            /* Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            --space-2xl: 4rem;
+            --space-3xl: 6rem;
+
+            /* Typography */
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+            /* Border radius */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-2xl: 1.5rem;
+
+            /* Shadows avec teinte violette */
+            --shadow-sm: 0 1px 2px 0 rgba(154, 19, 167, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(154, 19, 167, 0.1), 0 2px 4px -1px rgba(154, 19, 167, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(154, 19, 167, 0.15), 0 4px 6px -2px rgba(154, 19, 167, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(154, 19, 167, 0.2), 0 10px 10px -5px rgba(154, 19, 167, 0.04);
+            --shadow-glow: 0 0 20px rgba(154, 19, 167, 0.3);
+
+            /* Transitions */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ========================================
+           RESET & BASE STYLES
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--gray-800);
+            background: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        /* ========================================
+           TYPOGRAPHY
+        ======================================== */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--gray-900);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: var(--space-md);
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: var(--space-md);
+        }
+
+        h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: var(--space-sm);
+            font-weight: 700;
+        }
+
+        p {
+            margin-bottom: var(--space-sm);
+            color: var(--gray-600);
+        }
+
+        .gradient-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========================================
+           HEADER & NAVIGATION
+        ======================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+
+        header.scrolled {
+            box-shadow: var(--shadow-md);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            gap: var(--space-lg);
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: var(--space-lg);
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--gray-700);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .btn-nav-secondary {
+            padding: 0.625rem 1.25rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-nav-secondary:hover {
+            background: var(--primary-ultralight);
+        }
+
+        .btn-nav-primary {
+            padding: 0.625rem 1.25rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-nav-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .menu-toggle span {
+            width: 24px;
+            height: 2px;
+            background: var(--gray-800);
+            transition: var(--transition);
+        }
+
+        /* ========================================
+           BUTTONS
+        ======================================== */
+        .btn-primary {
+            padding: 1rem 2rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 1.125rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-lg);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+        }
+
+        .btn-secondary {
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 1.125rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-ultralight);
+            transform: translateY(-3px);
+        }
+
+        /* ========================================
+           HERO SECTION
+        ======================================== */
+        .hero {
+            margin-top: 80px;
+            background: var(--gradient-hero);
+            padding: var(--space-3xl) 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(154, 19, 167, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -300px;
+            left: -300px;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(118, 75, 162, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .hero .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3xl);
+            align-items: center;
+        }
+
+        .hero-left h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            margin-bottom: var(--space-md);
+        }
+
+        .hero-left p {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 0.5rem 1rem;
+            background: var(--primary-ultralight);
+            border: 1px solid var(--primary-light);
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: var(--space-lg);
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+            margin: var(--space-xl) 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: var(--space-md);
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .hero-right {
+            position: relative;
+        }
+
+        .product-preview {
+            background: white;
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            border: 2px solid var(--primary-ultralight);
+        }
+
+        .product-preview::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            bottom: -10px;
+            left: -10px;
+            background: var(--gradient-soft);
+            border-radius: var(--radius-2xl);
+            z-index: -1;
+        }
+
+        .product-preview-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .product-info h3 {
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .product-info p {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .product-features {
+            list-style: none;
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-features li {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) 0;
+            color: var(--gray-700);
+        }
+
+        .product-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .floating-card {
+            position: absolute;
+            background: white;
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .floating-card-1 {
+            top: 20px;
+            right: -20px;
+            border: 2px solid var(--primary-light);
+        }
+
+        .floating-card-2 {
+            bottom: 40px;
+            left: -30px;
+            border: 2px solid var(--success);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ========================================
+           SECTION PRODUITS
+        ======================================== */
+        .products-section {
+            padding: var(--space-3xl) 0;
+            background: linear-gradient(180deg, white 0%, var(--primary-ultralight) 50%, white 100%);
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .section-header h2 {
+            margin-bottom: var(--space-sm);
+        }
+
+        .section-header p {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-xl);
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+            border-color: var(--primary);
+        }
+
+        .product-card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-card-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-soft);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .product-card-title h3 {
+            margin-bottom: 0.25rem;
+        }
+
+        .product-card-count {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .product-card-price {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+        }
+
+        .price-current {
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .price-badge {
+            padding: 0.25rem 0.75rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .product-card-description {
+            color: var(--gray-600);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        .product-card-features {
+            list-style: none;
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-card-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            padding: 0.5rem 0;
+            color: var(--gray-700);
+            font-size: 0.9375rem;
+        }
+
+        .product-card-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .product-card-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+
+        .product-card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* ========================================
+           SECTION SERVICES
+        ======================================== */
+        .services-section {
+            padding: var(--space-3xl) 0;
+            background: white;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-xl);
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, white 0%, var(--primary-ultralight) 100%);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+            border-color: var(--primary-light);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-card h3 {
+            margin-bottom: var(--space-md);
+            color: var(--gray-900);
+        }
+
+        .service-card p {
+            color: var(--gray-700);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        .service-features {
+            list-style: none;
+            margin-bottom: var(--space-lg);
+        }
+
+        .service-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            padding: 0.5rem 0;
+            color: var(--gray-700);
+        }
+
+        .service-features li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .service-cta {
+            padding: 0.875rem 1.5rem;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        .service-cta:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ========================================
+           SECTION PRICING
+        ======================================== */
+        .pricing-section {
+            padding: var(--space-3xl) 0;
+            background: linear-gradient(180deg, var(--primary-ultralight) 0%, white 30%, white 70%, var(--primary-ultralight) 100%);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-3xl);
+        }
+
+        .pricing-card {
+            background: white;
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 2px solid var(--gray-200);
+            position: relative;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .pricing-card.popular:hover {
+            transform: translateY(-10px) scale(1.07);
+        }
+
+        .pricing-badge {
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            padding: 0.5rem 1.25rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .pricing-header {
+            text-align: center;
+            padding: var(--space-lg);
+            background: var(--gradient-soft);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--space-lg);
+        }
+
+        .pricing-card.popular .pricing-header {
+            background: var(--gradient-primary);
+        }
+
+        .pricing-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+        }
+
+        .pricing-card.popular .pricing-name {
+            color: white;
+        }
+
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .pricing-card.popular .pricing-price {
+            background: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pricing-period {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+
+        .pricing-card.popular .pricing-period {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: var(--space-xl);
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+            padding: 0.75rem 0;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .pricing-cta {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 1.0625rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pricing-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* ========================================
+           SECTION TEAM
+        ======================================== */
+        .team-section {
+            padding: var(--space-3xl) 0;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-section::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .team-section::after {
+            content: '';
+            position: absolute;
+            bottom: -150px;
+            left: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .team-section .section-header h2,
+        .team-section .section-header p {
+            color: white;
+        }
+
+        .team-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-3xl);
+            padding: var(--space-xl);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-2xl);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .team-stat {
+            text-align: center;
+        }
+
+        .team-stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: var(--space-xs);
+        }
+
+        .team-stat-label {
+            font-size: 0.9375rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-xl);
+            position: relative;
+            z-index: 1;
+        }
+
+        .team-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-xl);
+            transition: var(--transition);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border-color: white;
+        }
+
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            margin: 0 auto var(--space-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .team-card:hover .team-avatar {
+            transform: scale(1.1);
+        }
+
+        .team-name {
+            font-size: 1.375rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: var(--space-xs);
+        }
+
+        .team-expertise {
+            display: inline-block;
+            padding: 0.375rem 0.875rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 1rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+        }
+
+        .team-bio {
+            color: var(--gray-600);
+            font-size: 0.9375rem;
+            line-height: 1.6;
+        }
+
+        /* ========================================
+           SECTION VALEURS
+        ======================================== */
+        .values-section {
+            padding: var(--space-3xl) 0;
+            background: white;
+            position: relative;
+        }
+
+        .values-section::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            right: 5%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(154, 19, 167, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .values-section::after {
+            content: '';
+            position: absolute;
+            bottom: 20%;
+            left: 10%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(118, 75, 162, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-xl);
+            position: relative;
+            z-index: 1;
+        }
+
+        .value-card {
+            background: linear-gradient(135deg, white 0%, var(--primary-ultralight) 100%);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            text-align: center;
+        }
+
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+            border-color: var(--primary-light);
+        }
+
+        .value-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            margin: 0 auto var(--space-lg);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .value-card:hover .value-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .value-card h3 {
+            margin-bottom: var(--space-md);
+            color: var(--gray-900);
+        }
+
+        .value-card p {
+            color: var(--gray-700);
+            line-height: 1.7;
+        }
+
+        /* ========================================
+           SECTION FAQ
+        ======================================== */
+        .faq-section {
+            padding: var(--space-3xl) 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            position: relative;
+        }
+
+        .faq-section .section-header h2,
+        .faq-section .section-header p {
+            color: white;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: var(--space-lg);
+        }
+
+        .faq-item {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .faq-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .faq-question {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .faq-number {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .faq-question h3 {
+            color: var(--gray-900);
+            font-size: 1.125rem;
+        }
+
+        .faq-answer {
+            color: var(--gray-700);
+            line-height: 1.7;
+            padding-left: 56px;
+        }
+
+        /* ========================================
+           FOOTER
+        ======================================== */
+        .footer-newsletter {
+            padding: var(--space-3xl) 0;
+            background: var(--gradient-primary);
+            color: white;
+            text-align: center;
+        }
+
+        .footer-newsletter h2 {
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .footer-newsletter p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.125rem;
+            margin-bottom: var(--space-xl);
+        }
+
+        .newsletter-form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid white;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            background: white;
+        }
+
+        .newsletter-btn {
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .newsletter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer-stats {
+            padding: var(--space-3xl) 0;
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .footer-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-xl);
+            text-align: center;
+        }
+
+        .footer-stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+        }
+
+        .footer-stat-label {
+            color: var(--gray-400);
+            font-size: 1rem;
+        }
+
+        .footer-main {
+            padding: var(--space-3xl) 0 var(--space-xl);
+            background: var(--gray-800);
+            color: var(--gray-300);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: var(--space-3xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .footer-brand h3 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-md);
+        }
+
+        .footer-brand p {
+            color: var(--gray-400);
+            margin-bottom: var(--space-lg);
+            line-height: 1.7;
+        }
+
+        .social-links {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .footer-column h4 {
+            color: white;
+            font-size: 1.125rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: var(--space-sm);
+        }
+
+        .footer-links a {
+            color: var(--gray-400);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--gray-700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+
+        .footer-bottom p {
+            color: var(--gray-500);
+            margin: 0;
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: var(--space-lg);
+        }
+
+        .footer-legal a {
+            color: var(--gray-500);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-legal a:hover {
+            color: var(--primary-light);
+        }
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: var(--space-xl);
+            }
+
+            .hero-right {
+                order: -1;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                padding: var(--space-lg) 0;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .hero {
+                padding: var(--space-xl) 0;
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .products-grid,
+            .services-grid,
+            .pricing-grid,
+            .team-grid,
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+         HEADER & NAVIGATION
+    ======================================== -->
+    <header id="header">
+        <nav class="container">
+            <div class="logo">PrepAct</div>
+
+            <button class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#products">Packs de Fiches</a></li>
+                <li><a href="#pricing">Formules</a></li>
+                <li><a href="#team">Équipe</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+
+            <div class="nav-cta">
+                <a href="#contact" class="btn-nav-secondary">Connexion</a>
+                <a href="#pricing" class="btn-nav-primary">Essai gratuit</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ========================================
+         HERO SECTION
+    ======================================== -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-left">
+                    <div class="hero-badge">
+                        ⭐ Recommandé par 50+ étudiants
+                    </div>
+
+                    <h1>
+                        Réussissez votre <span class="gradient-text">prépa ECG</span> avec les meilleurs tuteurs
+                    </h1>
+
+                    <p>
+                        Rejoignez les étudiants qui visent le TOP 3 avec PrepAct. Accès illimité à des ressources premium, coaching par tuteurs 100% HEC Paris, et IA spécialisée pour maximiser vos chances de réussite.
+                    </p>
+
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">Fiches premium</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">11</div>
+                            <div class="stat-label">Tuteurs HEC</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-label">Admis TOP 3</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-buttons">
+                        <a href="#pricing" class="btn-primary">Commencer maintenant</a>
+                        <a href="#services" class="btn-secondary">Découvrir nos services</a>
+                    </div>
+                </div>
+
+                <div class="hero-right">
+                    <div class="product-preview">
+                        <div class="product-preview-header">
+                            <div class="product-icon">📚</div>
+                            <div class="product-info">
+                                <h3>Pack ESH Complet</h3>
+                                <p>150 fiches de révision</p>
+                            </div>
+                        </div>
+
+                        <ul class="product-features">
+                            <li>Tous les chapitres du programme 2024</li>
+                            <li>Auteurs classés major ESH</li>
+                            <li>Schémas et cartes mentales inclus</li>
+                            <li>Mises à jour régulières</li>
+                        </ul>
+
+                        <a href="#products" class="btn-primary" style="width: 100%; text-align: center;">Voir tous les packs</a>
+
+                        <div class="floating-card floating-card-1">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">98%</div>
+                            <div style="font-size: 0.875rem; color: var(--gray-600);">Satisfaction</div>
+                        </div>
+
+                        <div class="floating-card floating-card-2">
+                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--success);">✓ Programme 2024</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION PRODUITS - 11 PACKS
+    ======================================== -->
+    <section class="products-section" id="products">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Nos Ressources</span>
+                <h2>11 Packs de Fiches Premium</h2>
+                <p>Des fiches de révision conçues par des étudiants ayant excellé aux concours HEC, ESSEC, ESCP</p>
+            </div>
+
+            <div class="products-grid">
+                <!-- Pack 1: HGG -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🌍</div>
+                        <div class="product-card-title">
+                            <h3>Pack HGG</h3>
+                            <div class="product-card-count">120 fiches de Géopolitique</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">24,99€</span>
+                        <span class="price-badge">-20%</span>
+                    </div>
+                    <p class="product-card-description">
+                        Maîtrisez tous les enjeux géopolitiques au programme avec des fiches complètes et structurées.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Tous les thèmes du programme ECG</li>
+                        <li>Cartes et schémas inclus</li>
+                        <li>Références actualisées 2024</li>
+                        <li>Conseils de méthodologie</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 2: ESH -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">📊</div>
+                        <div class="product-card-title">
+                            <h3>Pack ESH</h3>
+                            <div class="product-card-count">150 fiches d'Économie</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">29,99€</span>
+                        <span class="price-badge">Best-seller</span>
+                    </div>
+                    <p class="product-card-description">
+                        Le pack le plus complet pour exceller en ESH, avec tous les auteurs et concepts clés.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Programme complet ECG 1ère et 2ème année</li>
+                        <li>Auteurs classiques et contemporains</li>
+                        <li>Graphiques et modèles économiques</li>
+                        <li>Sujets de concours corrigés</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 3: Maths Approfondies -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">📐</div>
+                        <div class="product-card-title">
+                            <h3>Pack Maths Approfondies</h3>
+                            <div class="product-card-count">80 fiches de Mathématiques</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">22,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        Toutes les formules, théorèmes et méthodes pour l'option Mathématiques Approfondies.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Algèbre et analyse complètes</li>
+                        <li>Méthodes de résolution détaillées</li>
+                        <li>Exercices types corrigés</li>
+                        <li>Démonstrations essentielles</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 4: Maths Appliquées -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">📈</div>
+                        <div class="product-card-title">
+                            <h3>Pack Maths Appliquées</h3>
+                            <div class="product-card-count">60 fiches de Mathématiques</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">19,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        L'essentiel des Mathématiques Appliquées avec focus sur les applications concrètes.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Probabilités et statistiques</li>
+                        <li>Optimisation et algorithmes</li>
+                        <li>Applications économiques</li>
+                        <li>Python et programmation</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 5: Anglais -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🇬🇧</div>
+                        <div class="product-card-title">
+                            <h3>Pack Anglais (Anki C2)</h3>
+                            <div class="product-card-count">2000 cartes Anki</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">17,99€</span>
+                        <span class="price-badge">Niveau C2</span>
+                    </div>
+                    <p class="product-card-description">
+                        Deck Anki optimisé pour atteindre le niveau C2 avec vocabulaire avancé et idioms.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>2000 cartes de vocabulaire C1-C2</li>
+                        <li>Phrases types pour les essais</li>
+                        <li>Idioms et expressions courantes</li>
+                        <li>Audio natif pour la prononciation</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 6: Espagnol -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🇪🇸</div>
+                        <div class="product-card-title">
+                            <h3>Pack Espagnol</h3>
+                            <div class="product-card-count">1500 cartes Anki</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">15,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        Vocabulaire et grammaire pour exceller en espagnol LV1 ou LV2 aux concours.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>1500 cartes de vocabulaire avancé</li>
+                        <li>Conjugaisons et grammaire</li>
+                        <li>Thèmes d'actualité hispanique</li>
+                        <li>Expressions idiomatiques</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 7: Allemand -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🇩🇪</div>
+                        <div class="product-card-title">
+                            <h3>Pack Allemand</h3>
+                            <div class="product-card-count">1000 cartes Anki</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">15,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        Maîtrisez l'allemand avec un deck Anki ciblé sur les besoins des concours ECG.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>1000 cartes de vocabulaire B2-C1</li>
+                        <li>Déclinaisons et cas</li>
+                        <li>Verbes à particule séparable</li>
+                        <li>Culture et civilisation allemandes</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 8: Lettres-Philosophie -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">📖</div>
+                        <div class="product-card-title">
+                            <h3>Pack Lettres-Philosophie</h3>
+                            <div class="product-card-count">100 fiches thématiques</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">24,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        Toutes les œuvres au programme avec analyses détaillées et concepts philosophiques.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Analyse complète des 3 œuvres</li>
+                        <li>Concepts et auteurs clés</li>
+                        <li>Plans de dissertation types</li>
+                        <li>Citations essentielles</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 9: Triptyque -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🎭</div>
+                        <div class="product-card-title">
+                            <h3>Pack Triptyque</h3>
+                            <div class="product-card-count">50 sujets traités</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">27,99€</span>
+                        <span class="price-badge">Nouveau</span>
+                    </div>
+                    <p class="product-card-description">
+                        Préparez l'épreuve du Triptyque avec des exemples de sujets corrigés et méthodologie.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>50 sujets types corrigés</li>
+                        <li>Méthodologie complète</li>
+                        <li>Grilles d'analyse</li>
+                        <li>Conseils de correction HEC</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 10: Culture Générale -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🎨</div>
+                        <div class="product-card-title">
+                            <h3>Pack Culture Générale</h3>
+                            <div class="product-card-count">75 fiches thématiques</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">19,99€</span>
+                    </div>
+                    <p class="product-card-description">
+                        Enrichissez votre culture générale avec des fiches sur l'art, l'histoire et la société.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>75 thèmes de culture générale</li>
+                        <li>Références artistiques et littéraires</li>
+                        <li>Actualité et enjeux contemporains</li>
+                        <li>Citations et anecdotes</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+
+                <!-- Pack 11: Entretien -->
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <div class="product-card-icon">🎤</div>
+                        <div class="product-card-title">
+                            <h3>Pack Entretien</h3>
+                            <div class="product-card-count">Méthodologie complète</div>
+                        </div>
+                    </div>
+                    <div class="product-card-price">
+                        <span class="price-current">34,99€</span>
+                        <span class="price-badge">Premium</span>
+                    </div>
+                    <p class="product-card-description">
+                        Préparez parfaitement vos entretiens HEC, ESSEC, ESCP avec guides et simulations.
+                    </p>
+                    <ul class="product-card-features">
+                        <li>Méthodologie complète entretien</li>
+                        <li>100+ questions fréquentes</li>
+                        <li>Simulations avec correction</li>
+                        <li>Conseils de jurys</li>
+                    </ul>
+                    <button class="product-card-btn">Voir le détail</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION SERVICES - 4 SERVICES
+    ======================================== -->
+    <section class="services-section" id="services">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Notre Écosystème</span>
+                <h2>4 Services pour Votre Réussite</h2>
+                <p>Un accompagnement complet pour maximiser vos performances en prépa ECG</p>
+            </div>
+
+            <div class="services-grid">
+                <!-- Service 1: PrepChat -->
+                <div class="service-card">
+                    <div class="service-icon">💬</div>
+                    <h3>PrepChat</h3>
+                    <p>Posez vos questions à nos tuteurs HEC Paris et obtenez des réponses personnalisées en moins d'1h.</p>
+                    <ul class="service-features">
+                        <li>Questions illimitées 7j/7</li>
+                        <li>Réponse en moins d'1h</li>
+                        <li>Spécialistes par matière</li>
+                        <li>Historique sauvegardé</li>
+                    </ul>
+                    <a href="#pricing" class="service-cta">En savoir plus</a>
+                </div>
+
+                <!-- Service 2: PrepAI -->
+                <div class="service-card">
+                    <div class="service-icon">🤖</div>
+                    <h3>PrepAI</h3>
+                    <p>Des bots IA spécialisés par matière, disponibles 24/7 pour vous accompagner dans vos révisions.</p>
+                    <ul class="service-features">
+                        <li>IA spécialisée par matière</li>
+                        <li>Disponible 24/7</li>
+                        <li>Adapté au programme ECG</li>
+                        <li>Corrections instantanées</li>
+                    </ul>
+                    <a href="#pricing" class="service-cta">En savoir plus</a>
+                </div>
+
+                <!-- Service 3: PrepAssist -->
+                <div class="service-card">
+                    <div class="service-icon">🎯</div>
+                    <h3>PrepAssist</h3>
+                    <p>Sessions de coaching individuel en visio avec nos tuteurs pour un accompagnement sur mesure.</p>
+                    <ul class="service-features">
+                        <li>Sessions visio individuelles</li>
+                        <li>Tuteurs 100% HEC Paris</li>
+                        <li>Planning flexible</li>
+                        <li>Suivi personnalisé</li>
+                    </ul>
+                    <a href="#pricing" class="service-cta">En savoir plus</a>
+                </div>
+
+                <!-- Service 4: PrepAssets -->
+                <div class="service-card">
+                    <div class="service-icon">📚</div>
+                    <h3>PrepAssets</h3>
+                    <p>Accédez à toutes nos ressources premium : fiches, sujets corrigés, méthodologies exclusives.</p>
+                    <ul class="service-features">
+                        <li>Accès illimité aux ressources</li>
+                        <li>Fiches premium toutes matières</li>
+                        <li>Sujets corrigés</li>
+                        <li>Méthodologies exclusives</li>
+                    </ul>
+                    <a href="#pricing" class="service-cta">En savoir plus</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION PRICING - 4 FORMULES
+    ======================================== -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Nos Formules</span>
+                <h2>Choisissez Votre Accompagnement</h2>
+                <p>Des formules adaptées à vos besoins et votre budget</p>
+            </div>
+
+            <div class="pricing-grid">
+                <!-- Formule 1: Découverte -->
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Découverte</div>
+                        <div class="pricing-price">34,99€</div>
+                        <div class="pricing-period">paiement unique</div>
+                    </div>
+                    <span class="pricing-badge">Essai</span>
+                    <ul class="pricing-features">
+                        <li>1h de visio avec tuteur HEC</li>
+                        <li>1 semaine PrepChat</li>
+                        <li>1 pack de fiches au choix</li>
+                        <li>1 bot IA spécialisé</li>
+                    </ul>
+                    <button class="pricing-cta">Choisir Découverte</button>
+                </div>
+
+                <!-- Formule 2: Ressource & IA -->
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Ressource & IA</div>
+                        <div class="pricing-price">34,99€</div>
+                        <div class="pricing-period">par mois</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>Tous les packs de fiches</li>
+                        <li>Tous les bots IA</li>
+                        <li>Mises à jour automatiques</li>
+                        <li>Support par email</li>
+                    </ul>
+                    <button class="pricing-cta">Choisir Ressource & IA</button>
+                </div>
+
+                <!-- Formule 3: Coaching (POPULAIRE) -->
+                <div class="pricing-card popular">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Coaching</div>
+                        <div class="pricing-price">69,99€</div>
+                        <div class="pricing-period">par mois</div>
+                    </div>
+                    <span class="pricing-badge">⭐ Recommandé</span>
+                    <ul class="pricing-features">
+                        <li>4h de visio/mois</li>
+                        <li>Chat illimité avec tuteurs</li>
+                        <li>Toutes les ressources</li>
+                        <li>Tous les bots IA</li>
+                        <li>Suivi personnalisé</li>
+                    </ul>
+                    <button class="pricing-cta">Choisir Coaching</button>
+                </div>
+
+                <!-- Formule 4: Full Access -->
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Full Access</div>
+                        <div class="pricing-price">99,99€</div>
+                        <div class="pricing-period">par mois</div>
+                    </div>
+                    <span class="pricing-badge">Premium</span>
+                    <ul class="pricing-features">
+                        <li>8h de visio/mois</li>
+                        <li>Chat illimité prioritaire</li>
+                        <li>Toutes les ressources</li>
+                        <li>Tous les bots IA</li>
+                        <li>Suivi ultra-personnalisé</li>
+                        <li>Révisions intensives</li>
+                    </ul>
+                    <button class="pricing-cta">Choisir Full Access</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION TEAM - 11 TUTEURS
+    ======================================== -->
+    <section class="team-section" id="team">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Notre Force</span>
+                <h2>11 Tuteurs Diplômés HEC Paris</h2>
+                <p>Une équipe d'excellence pour vous accompagner vers la réussite</p>
+            </div>
+
+            <div class="team-stats">
+                <div class="team-stat">
+                    <div class="team-stat-number">11</div>
+                    <div class="team-stat-label">Tuteurs diplômés HEC</div>
+                </div>
+                <div class="team-stat">
+                    <div class="team-stat-number">100%</div>
+                    <div class="team-stat-label">Admis TOP 3</div>
+                </div>
+                <div class="team-stat">
+                    <div class="team-stat-number">18+</div>
+                    <div class="team-stat-label">Moyenne aux concours</div>
+                </div>
+                <div class="team-stat">
+                    <div class="team-stat-number">5 ans</div>
+                    <div class="team-stat-label">Expérience cumulée</div>
+                </div>
+            </div>
+
+            <div class="team-grid">
+                <!-- Tuteur 1 -->
+                <div class="team-card">
+                    <div class="team-avatar">AM</div>
+                    <div class="team-name">Alexandre Martin</div>
+                    <div class="team-expertise">ESH • HGG</div>
+                    <p class="team-bio">
+                        Major ESH aux concours 2025. Spécialiste de l'économie internationale et de la géopolitique européenne.
+                    </p>
+                </div>
+
+                <!-- Tuteur 2 -->
+                <div class="team-card">
+                    <div class="team-avatar">SB</div>
+                    <div class="team-name">Sophie Bernard</div>
+                    <div class="team-expertise">Maths • ESH</div>
+                    <p class="team-bio">
+                        19/20 en Maths Approfondies. Pédagogue reconnue pour sa capacité à simplifier les concepts complexes.
+                    </p>
+                </div>
+
+                <!-- Tuteur 3 -->
+                <div class="team-card">
+                    <div class="team-avatar">TD</div>
+                    <div class="team-name">Thomas Dupont</div>
+                    <div class="team-expertise">Lettres-Philo</div>
+                    <p class="team-bio">
+                        18,5/20 en Lettres-Philo. Passionné de philosophie antique et littérature moderne.
+                    </p>
+                </div>
+
+                <!-- Tuteur 4 -->
+                <div class="team-card">
+                    <div class="team-avatar">CM</div>
+                    <div class="team-name">Camille Moreau</div>
+                    <div class="team-expertise">Anglais • Espagnol</div>
+                    <p class="team-bio">
+                        Bilingue anglais et espagnol. A vécu 3 ans à Londres et 2 ans à Madrid. Niveau C2 certifié.
+                    </p>
+                </div>
+
+                <!-- Tuteur 5 -->
+                <div class="team-card">
+                    <div class="team-avatar">LG</div>
+                    <div class="team-name">Lucas Girard</div>
+                    <div class="team-expertise">Maths • Informatique</div>
+                    <p class="team-bio">
+                        Expert en Maths Appliquées et Python. Créateur de plusieurs outils d'optimisation pour prépas.
+                    </p>
+                </div>
+
+                <!-- Tuteur 6 -->
+                <div class="team-card">
+                    <div class="team-avatar">ER</div>
+                    <div class="team-name">Emma Rousseau</div>
+                    <div class="team-expertise">HGG • Culture G</div>
+                    <p class="team-bio">
+                        Spécialiste des enjeux asiatiques. 19/20 en HGG. Contributrice à plusieurs revues géopolitiques.
+                    </p>
+                </div>
+
+                <!-- Tuteur 7 -->
+                <div class="team-card">
+                    <div class="team-avatar">AL</div>
+                    <div class="team-name">Antoine Lefebvre</div>
+                    <div class="team-expertise">ESH • Triptyque</div>
+                    <p class="team-bio">
+                        Excellence en ESH et Triptyque. Coach entretien avec taux de réussite de 95%.
+                    </p>
+                </div>
+
+                <!-- Tuteur 8 -->
+                <div class="team-card">
+                    <div class="team-avatar">MF</div>
+                    <div class="team-name">Marie Fontaine</div>
+                    <div class="team-expertise">Allemand • Anglais</div>
+                    <p class="team-bio">
+                        Trilingue français-anglais-allemand. A étudié à Berlin pendant 2 ans. Spécialiste LV1.
+                    </p>
+                </div>
+
+                <!-- Tuteur 9 -->
+                <div class="team-card">
+                    <div class="team-avatar">NP</div>
+                    <div class="team-name">Nicolas Petit</div>
+                    <div class="team-expertise">Entretien • Culture G</div>
+                    <p class="team-bio">
+                        Expert préparation entretiens. A formé plus de 50 étudiants admis HEC, ESSEC, ESCP.
+                    </p>
+                </div>
+
+                <!-- Tuteur 10 -->
+                <div class="team-card">
+                    <div class="team-avatar">JD</div>
+                    <div class="team-name">Julie Durand</div>
+                    <div class="team-expertise">Lettres-Philo • Triptyque</div>
+                    <p class="team-bio">
+                        Passionnée de littérature contemporaine. 18/20 en Lettres-Philo et Triptyque.
+                    </p>
+                </div>
+
+                <!-- Tuteur 11 -->
+                <div class="team-card">
+                    <div class="team-avatar">PL</div>
+                    <div class="team-name">Pierre Lambert</div>
+                    <div class="team-expertise">ESH • Maths</div>
+                    <p class="team-bio">
+                        Double expertise ESH et Maths. Créateur de méthodologies innovantes pour optimiser les révisions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION VALEURS
+    ======================================== -->
+    <section class="values-section" id="values">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">Nos Engagements</span>
+                <h2>Pourquoi Choisir PrepAct ?</h2>
+                <p>4 valeurs au cœur de notre accompagnement</p>
+            </div>
+
+            <div class="values-grid">
+                <!-- Valeur 1: Excellence -->
+                <div class="value-card">
+                    <div class="value-icon">🏆</div>
+                    <h3>Excellence</h3>
+                    <p>
+                        Tous nos tuteurs sont diplômés HEC Paris 2025, avec des résultats exceptionnels aux concours.
+                        100% de nos étudiants accompagnés ont intégré le TOP 3.
+                    </p>
+                </div>
+
+                <!-- Valeur 2: Accessibilité -->
+                <div class="value-card">
+                    <div class="value-icon">🤝</div>
+                    <h3>Accessibilité</h3>
+                    <p>
+                        Programme Khûbes : réductions importantes pour les étudiants boursiers.
+                        L'excellence doit être accessible à tous les talents, quel que soit leur budget.
+                    </p>
+                </div>
+
+                <!-- Valeur 3: Innovation -->
+                <div class="value-card">
+                    <div class="value-icon">🚀</div>
+                    <h3>Innovation</h3>
+                    <p>
+                        IA spécialisée par matière, ressources exclusives mises à jour en continu,
+                        méthodologies innovantes développées par nos tuteurs HEC.
+                    </p>
+                </div>
+
+                <!-- Valeur 4: Bienveillance -->
+                <div class="value-card">
+                    <div class="value-icon">💜</div>
+                    <h3>Bienveillance</h3>
+                    <p>
+                        Accompagnement personnalisé et humain. Nous connaissons la pression de la prépa et
+                        sommes là pour vous soutenir avec empathie et professionnalisme.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         SECTION FAQ
+    ======================================== -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge" style="background: white; color: var(--primary);">Vos Questions</span>
+                <h2>Questions Fréquentes</h2>
+                <p>Tout ce que vous devez savoir sur PrepAct</p>
+            </div>
+
+            <div class="faq-grid">
+                <!-- FAQ 1 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">1</div>
+                        <h3>Comment fonctionne l'abonnement ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Nos abonnements sont mensuels et sans engagement. Vous pouvez annuler à tout moment.
+                        Le paiement est automatique chaque mois et vous gardez accès à tous les services inclus dans votre formule.
+                    </p>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">2</div>
+                        <h3>Puis-je changer de formule ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Oui, vous pouvez upgrader ou downgrader votre formule à tout moment.
+                        Le changement prend effet immédiatement et le montant est ajusté au prorata.
+                    </p>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">3</div>
+                        <h3>Les ressources sont-elles à jour ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Absolument ! Nos fiches et ressources sont mises à jour régulièrement pour refléter
+                        les derniers programmes et actualités. Programme 2024 garanti.
+                    </p>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">4</div>
+                        <h3>Comment contacter un tuteur ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Via PrepChat accessible depuis votre espace membre. Vous posez votre question et
+                        un tuteur spécialisé vous répond en moins d'1h, 7j/7.
+                    </p>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">5</div>
+                        <h3>Quelle est la différence entre PrepAI et PrepChat ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        PrepAI utilise des bots IA disponibles 24/7 pour des réponses instantanées.
+                        PrepChat vous connecte avec de vrais tuteurs HEC pour un accompagnement personnalisé.
+                    </p>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">6</div>
+                        <h3>Y a-t-il une garantie satisfait ou remboursé ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Oui, nous offrons une garantie satisfait ou remboursé de 7 jours sur toutes nos formules.
+                        Si vous n'êtes pas satisfait, nous vous remboursons intégralement.
+                    </p>
+                </div>
+
+                <!-- FAQ 7 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">7</div>
+                        <h3>Combien d'heures de visio puis-je avoir ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Cela dépend de votre formule : 1h pour Découverte, 4h/mois pour Coaching,
+                        8h/mois pour Full Access. Les heures non utilisées ne sont pas reportées.
+                    </p>
+                </div>
+
+                <!-- FAQ 8 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">8</div>
+                        <h3>Le Programme Khûbes, c'est quoi ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Un programme de réductions pour les étudiants boursiers. Contactez-nous avec votre
+                        notification de bourse pour bénéficier de tarifs préférentiels.
+                    </p>
+                </div>
+
+                <!-- FAQ 9 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">9</div>
+                        <h3>Puis-je acheter les packs sans abonnement ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Oui, tous nos packs de fiches sont disponibles à l'achat individuel.
+                        Mais avec la formule Ressource & IA, vous avez accès à TOUS les packs pour 34,99€/mois.
+                    </p>
+                </div>
+
+                <!-- FAQ 10 -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <div class="faq-number">10</div>
+                        <h3>Les tuteurs sont-ils vraiment tous diplômés HEC ?</h3>
+                    </div>
+                    <p class="faq-answer">
+                        Oui, 100% de nos 11 tuteurs sont diplômés HEC Paris promotion 2025,
+                        avec d'excellents résultats aux concours. Vous pouvez consulter leurs profils ci-dessus.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         FOOTER
+    ======================================== -->
+    <footer>
+        <!-- Newsletter Section -->
+        <div class="footer-newsletter">
+            <div class="container">
+                <h2>Restez informé de nos actualités</h2>
+                <p>Recevez nos conseils, astuces et ressources gratuites pour réussir votre prépa ECG</p>
+                <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Merci ! Vous êtes inscrit à notre newsletter.');">
+                    <input type="email" class="newsletter-input" placeholder="Votre adresse email" required>
+                    <button type="submit" class="newsletter-btn">S'inscrire</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="footer-stats">
+            <div class="container">
+                <div class="footer-stats-grid">
+                    <div>
+                        <div class="footer-stat-number">500+</div>
+                        <div class="footer-stat-label">Étudiants accompagnés</div>
+                    </div>
+                    <div>
+                        <div class="footer-stat-number">11</div>
+                        <div class="footer-stat-label">Tuteurs HEC Paris</div>
+                    </div>
+                    <div>
+                        <div class="footer-stat-number">24/7</div>
+                        <div class="footer-stat-label">Support disponible</div>
+                    </div>
+                    <div>
+                        <div class="footer-stat-number">100%</div>
+                        <div class="footer-stat-label">Admis TOP 3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Footer -->
+        <div class="footer-main">
+            <div class="container">
+                <div class="footer-grid">
+                    <!-- Brand Column -->
+                    <div class="footer-brand">
+                        <h3>PrepAct</h3>
+                        <p>
+                            Plateforme d'accompagnement pour étudiants en prépa ECG.
+                            Excellence, accessibilité et innovation au service de votre réussite.
+                        </p>
+                        <div class="social-links">
+                            <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+                            <a href="#" class="social-link" aria-label="Instagram">📷</a>
+                            <a href="#" class="social-link" aria-label="TikTok">🎵</a>
+                            <a href="#" class="social-link" aria-label="YouTube">▶</a>
+                        </div>
+                    </div>
+
+                    <!-- Services Column -->
+                    <div class="footer-column">
+                        <h4>Services</h4>
+                        <ul class="footer-links">
+                            <li><a href="#services">PrepChat</a></li>
+                            <li><a href="#services">PrepAI</a></li>
+                            <li><a href="#services">PrepAssist</a></li>
+                            <li><a href="#services">PrepAssets</a></li>
+                            <li><a href="#products">Packs de fiches</a></li>
+                            <li><a href="#pricing">Nos formules</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- About Column -->
+                    <div class="footer-column">
+                        <h4>À propos</h4>
+                        <ul class="footer-links">
+                            <li><a href="#team">Notre équipe</a></li>
+                            <li><a href="#values">Nos valeurs</a></li>
+                            <li><a href="#faq">FAQ</a></li>
+                            <li><a href="#">Blog</a></li>
+                            <li><a href="#">Témoignages</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact Column -->
+                    <div class="footer-column">
+                        <h4>Contact</h4>
+                        <ul class="footer-links">
+                            <li><a href="mailto:prepact.logistique@gmail.com">prepact.logistique@gmail.com</a></li>
+                            <li>Disponible 7j/7</li>
+                            <li><a href="#">Politique de confidentialité</a></li>
+                            <li><a href="#">Mentions légales</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Footer Bottom -->
+                <div class="footer-bottom">
+                    <p>&copy; 2025 PrepAct. Tous droits réservés.</p>
+                    <div class="footer-legal">
+                        <a href="#">CGV</a>
+                        <a href="#">CGU</a>
+                        <a href="#">Cookies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================
+         JAVASCRIPT
+    ======================================== -->
+    <script>
+        // Header scroll effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking a link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && href !== '#contact') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        const headerOffset = 80;
+                        const elementPosition = target.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
